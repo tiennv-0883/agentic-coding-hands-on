@@ -1,45 +1,29 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
+ * KudosApp / SAA 2025 root.
+ * Provider tree: SafeAreaProvider > I18nProvider > AuthProvider > RootNavigator.
  */
+import React from 'react';
+import { StatusBar } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { configureGoogleSignin } from './src/lib/google-signin';
+import { I18nProvider } from './src/i18n/i18n-context';
+import { AuthProvider } from './src/auth/auth-context';
+import { RootNavigator } from './src/navigation/root-navigator';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+// Configure Google Sign-In once at module load (idempotent).
+configureGoogleSignin();
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
+function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <StatusBar barStyle="light-content" />
+      <I18nProvider>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </I18nProvider>
     </SafeAreaProvider>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;

@@ -8,6 +8,22 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>KudosApp</string>
+	<!-- Google Sign-In: replace the placeholders below with your iOS OAuth client ID.
+	     GIDClientID = "<reversed?no> the iOS client ID" e.g. 1234-abc.apps.googleusercontent.com
+	     CFBundleURLSchemes = the REVERSED iOS client ID e.g. com.googleusercontent.apps.1234-abc -->
+	<key>GIDClientID</key>
+	<string>YOUR_GOOGLE_IOS_CLIENT_ID.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.YOUR_REVERSED_GOOGLE_IOS_CLIENT_ID</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

@@ -1,24 +1,44 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  createNavigationContainerRef,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../auth/auth-context';
+import { setAuthActions } from '../data/query-client';
 import { LoginContainer } from '../screens/login/login-container';
-import { HomeScreen } from '../screens/home/home-screen';
-import { AppStackParamList, AuthStackParamList } from './types';
+import { AppStack } from './app-stack';
+import type { AppStackParamList, AuthStackParamList } from './types';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
-const AppStack = createNativeStackNavigator<AppStackParamList>();
+export const navigationRef = createNavigationContainerRef<AppStackParamList>();
 
 /**
  * Session-gated root navigator.
  * - While the initial session bootstrap runs (isLoading), show a splash so the
  *   Login screen never flashes before auto-login resolves (clean TC_ACC_002).
- * - session present → Home stack; otherwise → Login stack (only Google entry).
+ * - session present → AppStack (MainTabs + stack destinations)
+ * - session null   → AuthStack (Login only)
  * The swap is reactive: onAuthStateChange updates `session` → re-renders here.
  */
 export function RootNavigator(): React.JSX.Element {
-  const { session, isLoading } = useAuth();
+  const { session, isLoading, signOut } = useAuth();
+
+  // Wire the data-layer 401/403 router: 401 → sign out (→ Login),
+  // 403 → Access Denied screen. Decoupled from the data layer (no nav import there).
+  useEffect(() => {
+    setAuthActions({
+      onUnauthorized: () => {
+        void signOut();
+      },
+      onForbidden: () => {
+        if (navigationRef.isReady()) {
+          navigationRef.navigate('AccessDenied');
+        }
+      },
+    });
+  }, [signOut]);
 
   if (isLoading) {
     return (
@@ -29,11 +49,9 @@ export function RootNavigator(): React.JSX.Element {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       {session ? (
-        <AppStack.Navigator screenOptions={{ headerShown: false }}>
-          <AppStack.Screen name="Home" component={HomeScreen} />
-        </AppStack.Navigator>
+        <AppStack />
       ) : (
         <AuthStack.Navigator screenOptions={{ headerShown: false }}>
           <AuthStack.Screen name="Login" component={LoginContainer} />

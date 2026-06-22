@@ -2,6 +2,20 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.2.0] — 2026-06-22
+
+### Added
+
+- **Home screen** — full `src/screens/home/` implementation: countdown hero (days/hours/mins/secs against `EVENT_DATE`), awards grid, kudos flag-gated section, unread notifications badge.
+- **Bottom tab navigation** — `@react-navigation/bottom-tabs`; tabs: SAA 2025 (Home), Awards, Kudos, Profile. Nested inside a NativeStack (`AppStack`) that hosts stack-only destinations (Search, Notifications, AwardDetail, etc.) and `AccessDeniedScreen`.
+- **Data layer** — `@tanstack/react-query` (`AppQueryProvider`); hooks `useAwards`, `useKudosFlag`, `useUnreadCount`; `QueryCache.onError` routes 401 → `signOut`, 403 → `AccessDenied` via `setAuthActions` (no nav import in data layer).
+- **Supabase schema** — tables `awards`, `feature_flags`, `notifications` with RLS; migrations `supabase/migrations/0001_home_schema.sql` + `0002_home_seed.sql`. Apply to a hosted project: see `supabase/README.md`.
+- **Event config** — `src/config/event.ts` exports `EVENT_DATE`; change it once to reschedule the countdown across the entire app.
+- **i18n** — `home.*` keys added to VN and EN translations.
+- **Provider tree** — `AppQueryProvider` inserted between `AuthProvider` and `RootNavigator`.
+
+---
+
 ## [0.1.1] — 2026-06-22
 
 ### Changed

@@ -9,7 +9,8 @@ App.tsx
 └── SafeAreaProvider          (react-native-safe-area-context)
     └── I18nProvider          (src/i18n/i18n-context.tsx)
         └── AuthProvider      (src/auth/auth-context.tsx)
-            └── RootNavigator (src/navigation/root-navigator.tsx)
+            └── AppQueryProvider  (src/data/query-client.tsx — wraps react-query QueryClient)
+                └── RootNavigator (src/navigation/root-navigator.tsx)
 ```
 
 `configureGoogleSignin()` runs at module load in `App.tsx` — idempotent, guarded by a module-level flag so hot-reload cannot double-configure.
@@ -47,14 +48,43 @@ Session-gated via `RootNavigator`:
 | Auth state | Stack shown |
 |---|---|
 | `isLoading === true` | Full-screen splash (`ActivityIndicator`, bg `#00101A`) |
-| `session !== null` | `AppStack` → `HomeScreen` |
+| `session !== null` | `AppStack` → `MainTabs` (bottom tabs) |
 | `session === null` | `AuthStack` → `LoginContainer` |
 
 Stack swap is reactive: `onAuthStateChange` → `setSession` → navigator re-renders without an explicit `navigate()` call.
 
+### Post-login structure
+
+```text
+AppStack (NativeStack)
+└── MainTabs (BottomTabs — initial screen)
+    ├── Home       → HomeScreen           label "SAA 2025"
+    ├── Awards     → PlaceholderScreen    label "Awards"
+    ├── Kudos      → PlaceholderScreen    label "Kudos"
+    └── Profile    → PlaceholderScreen    label "Profile"
+├── Search          → PlaceholderScreen   (stack destination, over tab bar)
+├── Notifications   → PlaceholderScreen
+├── AwardDetail     → PlaceholderScreen
+├── AwardsOverview  → PlaceholderScreen
+├── KudosOverview   → PlaceholderScreen
+├── KudosDetail     → PlaceholderScreen
+├── WriteKudo       → PlaceholderScreen
+├── KudosFeed       → PlaceholderScreen
+└── AccessDenied    → AccessDeniedScreen
+```
+
+Tab icons are bundled PNGs (`src/assets/home/mm_media_*.png`, 24×24) tinted gold (`#FFEA9E`) when active, reduced-opacity otherwise.
+
+**401/403 router:** `RootNavigator` calls `setAuthActions({ onUnauthorized, onForbidden })` on mount. `onUnauthorized` → `signOut()` (→ Login); `onForbidden` → `navigationRef.navigate('AccessDenied')`. The data layer (`query-client.tsx`) holds no navigation import — zero circular dependency.
+
+`navigationRef` (exported from `root-navigator.tsx`) is the `NavigationContainer` ref used for imperative navigation outside React components.
+
 Key files:
-- `src/navigation/root-navigator.tsx`
-- `src/navigation/types.ts` — `AppStackParamList`, `AuthStackParamList`
+
+- `src/navigation/root-navigator.tsx` — `RootNavigator`, `navigationRef`
+- `src/navigation/app-stack.tsx` — `AppStack` (NativeStack)
+- `src/navigation/main-tabs.tsx` — `MainTabs` (BottomTabs)
+- `src/navigation/types.ts` — `AppStackParamList`, `AuthStackParamList`, `MainTabsParamList`
 
 ---
 
@@ -76,6 +106,51 @@ Key files:
 
 ---
 
+## Data Model
+
+Three tables power the Home screen. All live in the `public` schema with RLS enforced.
+
+| Table | Key columns | RLS policy |
+| --- | --- | --- |
+| `awards` | `id`, `name`, `image_key`, `description`, `sort_order`, `created_at` | `authenticated` SELECT all rows |
+| `feature_flags` | `key` (PK), `enabled` | `authenticated` SELECT all rows |
+| `notifications` | `id`, `user_id` → `auth.users`, `title`, `body`, `read_at`, `created_at` | `authenticated` SELECT where `user_id = auth.uid()` |
+
+**Seeded values:** `awards` — "Top Talent" (sort 1), "Top Project" (sort 2). `feature_flags` — `kudos = true`.
+
+`awards.image_key` references a locally bundled RN asset (e.g. `top_talent` → `src/assets/home/top_talent.png`). The mapping is resolved in the data layer at runtime.
+
+Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`.
+Apply instructions: `supabase/README.md`.
+
+### Data layer
+
+```text
+src/data/
+├── types.ts           — Award, Notification, FeatureFlag row types
+├── queries.ts         — fetchAwards(), fetchFeatureFlagEnabled(), fetchUnreadNotificationCount()
+├── query-keys.ts      — stable react-query key factory
+├── use-awards.ts      — useAwards() → { awards, isLoading, isError, isEmpty, refetch }
+├── use-kudos-flag.ts  — useKudosFlag() → { isKudosEnabled, isLoading, isError }
+├── use-unread-count.ts — useUnreadCount() → { unreadCount, hasUnread, isLoading, isError, refetch }
+├── map-api-error.ts   — mapApiError(e) → 'unauthorized'|'forbidden'|'unknown'
+└── query-client.tsx   — queryClient, setAuthActions(), AppQueryProvider
+```
+
+**401/403 routing** (no nav import cycle): `setAuthActions({ onUnauthorized, onForbidden })` is called by `RootNavigator` on mount. `QueryCache.onError` invokes the registered callback; the data layer has zero dependency on navigation.
+
+**Key dependency:** `@tanstack/react-query`
+
+---
+
+## Countdown
+
+`src/config/event.ts` exports a single `EVENT_DATE` constant (default `2026-12-26T00:00:00+07:00`, ICT explicit). Changing this value updates the Home screen countdown hero automatically — no other files need editing.
+
+`src/screens/home/` contains `useCountdown` which ticks every second against `EVENT_DATE` and returns `{ days, hours, minutes, seconds, ended }`.
+
+---
+
 ## Image Assets
 
 Login screen icons (flag images and dropdown arrow) are plain PNG assets under `src/assets/login/` — `vn-flag.png` (20×15), `gb-flag.png` (20×15), `dropdown.png` (10×5) — rendered via React Native `<Image>`.
@@ -90,7 +165,7 @@ Login screen icons (flag images and dropdown arrow) are plain PNG assets under `
 
 Copy `.env.example` to `.env` and fill in all four values:
 
-```
+```env
 SUPABASE_URL=http://localhost:54321        # or your hosted project URL
 SUPABASE_ANON_KEY=<anon key>
 GOOGLE_WEB_CLIENT_ID=<web client ID>       # required for idToken flow on all platforms

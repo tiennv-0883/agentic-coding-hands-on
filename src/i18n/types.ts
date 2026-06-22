@@ -15,6 +15,30 @@ export interface Translations {
   'error.account_disabled': string;
   'error.cancelled': string;
   'error.unknown': string;
+  // Home screen
+  'home.awards.section_label': string;
+  'home.awards.section_title': string;
+  'home.awards.loading': string;
+  'home.awards.empty': string;
+  'home.awards.error': string;
+  'home.awards.retry': string;
+  'home.awards.detail': string;
+  'home.kudos.section_label': string;
+  'home.kudos.section_title': string;
+  'home.kudos.new_badge': string;
+  'home.kudos.description': string;
+  'home.kudos.detail': string;
+  'home.hero.coming_soon': string;
+  'home.hero.event_ended': string;
+  'home.hero.days': string;
+  'home.hero.hours': string;
+  'home.hero.minutes': string;
+  'home.hero.time': string;
+  'home.hero.venue': string;
+  'home.hero.livestream': string;
+  'home.hero.about_award': string;
+  'home.hero.about_kudos': string;
+  'home.theme.description': string;
 }
 
 export type TranslationKey = keyof Translations;

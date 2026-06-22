@@ -107,8 +107,10 @@ export function LoginScreen({
         </View>
       )}
 
-      {/* Copyright */}
-      <Text style={loginStyles.copyright}>{resolvedTexts.copyright}</Text>
+      {/* Copyright — anchored 16px above the safe-area bottom */}
+      <Text style={[loginStyles.copyright, { bottom: insets.bottom + 16 }]}>
+        {resolvedTexts.copyright}
+      </Text>
     </View>
   );
 }

@@ -10,6 +10,7 @@ import React, {
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { queryClient } from '../data/query-client';
 import { mapAuthError } from './map-auth-error';
 import { AuthContextValue, AuthErrorCode } from './auth-types';
 
@@ -120,6 +121,9 @@ export function AuthProvider({
       // Ignore Google sign-out errors; clearing the Supabase session is what matters.
     }
     await supabase.auth.signOut();
+    // Drop all cached query data so the next user can't see the previous
+    // user's awards/notifications on a shared device (H1).
+    queryClient.clear();
     setSession(null);
     setErrorCode(null);
   }, []);

@@ -83,7 +83,6 @@ export const loginStyles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: 780,
     textAlign: 'center',
     fontFamily: FONT_FAMILY,
     fontWeight: '400',

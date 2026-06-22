@@ -60,7 +60,7 @@ Key files:
 
 ## Internationalisation (i18n)
 
-Supported languages: **VN** (default), **EN**, **JA**
+Supported languages: **VN** (default), **EN**
 
 - `I18nProvider` initialises to `VN` synchronously (no flash), then loads the persisted language from `AsyncStorage` on mount.
 - `setLanguage(lang)` updates state and persists via `saveLanguage()`.
@@ -70,9 +70,17 @@ Supported languages: **VN** (default), **EN**, **JA**
 
 Key files:
 - `src/i18n/i18n-context.tsx`
-- `src/i18n/translations.ts` — all strings for VN / EN / JA
+- `src/i18n/translations.ts` — all strings for VN / EN
 - `src/i18n/storage.ts` — `loadLanguage()` / `saveLanguage()` via AsyncStorage
 - `src/i18n/types.ts` — `Language`, `TranslationKey`, `Translations`
+
+---
+
+## Image Assets
+
+Login screen icons (flag images and dropdown arrow) are plain PNG assets under `src/assets/login/` — `vn-flag.png` (20×15), `gb-flag.png` (20×15), `dropdown.png` (10×5) — rendered via React Native `<Image>`.
+
+`react-native-svg` is used at runtime for the Google Sign-In icon and background gradient only. There is no `react-native-svg-transformer`, no metro SVG transformer config, and no `src/svg.d.ts`.
 
 ---
 

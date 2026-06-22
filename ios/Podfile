@@ -17,6 +17,13 @@ end
 target 'KudosApp' do
   config = use_native_modules!
 
+  # Google Sign-In pulls in the Swift pod AppCheckCore, which imports these
+  # non-modular ObjC deps. Static linking needs module maps for them, so opt in
+  # explicitly (targeted, instead of a global use_modular_headers!).
+  pod 'GoogleUtilities', :modular_headers => true
+  pod 'RecaptchaInterop', :modular_headers => true
+  pod 'AppCheckCore', :modular_headers => true
+
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.

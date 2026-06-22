@@ -3,7 +3,7 @@ import { Language } from './types';
 
 const LANGUAGE_KEY = '@app/language';
 const DEFAULT_LANGUAGE: Language = 'VN';
-const SUPPORTED: Language[] = ['VN', 'EN', 'JA'];
+const SUPPORTED: Language[] = ['VN', 'EN'];
 
 /** Load the persisted language. Always resolves — falls back to VN on miss/error. */
 export async function loadLanguage(): Promise<Language> {

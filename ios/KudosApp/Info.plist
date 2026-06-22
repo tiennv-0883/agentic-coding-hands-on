@@ -12,7 +12,7 @@
 	     GIDClientID = "<reversed?no> the iOS client ID" e.g. 1234-abc.apps.googleusercontent.com
 	     CFBundleURLSchemes = the REVERSED iOS client ID e.g. com.googleusercontent.apps.1234-abc -->
 	<key>GIDClientID</key>
-	<string>YOUR_GOOGLE_IOS_CLIENT_ID.apps.googleusercontent.com</string>
+	<string>66959875665-1nqg5q5gfgmvo4s868ch87c3n5ingv8p.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -20,7 +20,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.YOUR_REVERSED_GOOGLE_IOS_CLIENT_ID</string>
+				<string>com.googleusercontent.apps.66959875665-1nqg5q5gfgmvo4s868ch87c3n5ingv8p</string>
 			</array>
 		</dict>
 	</array>

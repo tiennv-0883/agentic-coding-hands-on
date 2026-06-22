@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackgroundGradient } from './components/background-gradient';
 import { GoogleLoginButton } from './components/google-login-button';
 import {
   Language,
@@ -18,12 +19,7 @@ const DEFAULT_TEXTS: Record<Language, LoginScreenTexts> = {
   },
   EN: {
     description: 'Start your journey with SAA 2025.\nLog in to explore!',
-    copyright: 'Copyright Sun* © 2025',
-    buttonLabel: 'LOGIN With Google',
-  },
-  JA: {
-    description: 'SAA 2025 の旅を始めましょう。\nログインして探索してください！',
-    copyright: 'Copyright Sun* © 2025',
+    copyright: 'Copyright belongs to Sun* © 2025',
     buttonLabel: 'LOGIN With Google',
   },
 };
@@ -65,6 +61,9 @@ export function LoginScreen({
         resizeMode="cover"
         accessibilityElementsHidden
       />
+
+      {/* Dark left→right gradient overlay for text legibility (matches design) */}
+      <BackgroundGradient />
 
       {/* Header: logo + language selector — offset by safe area top */}
       <View

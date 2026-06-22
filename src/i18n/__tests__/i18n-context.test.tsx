@@ -37,19 +37,19 @@ describe('I18nProvider / useTranslation', () => {
     const { result } = await renderHook(() => useTranslation(), { wrapper });
 
     await act(async () => {
-      result.current.setLanguage('JA');
+      result.current.setLanguage('EN');
     });
 
     await waitFor(async () => {
-      expect(await AsyncStorage.getItem('@app/language')).toBe('JA');
+      expect(await AsyncStorage.getItem('@app/language')).toBe('EN');
     });
   });
 
   it('loads a persisted language on mount', async () => {
-    await AsyncStorage.setItem('@app/language', 'JA');
+    await AsyncStorage.setItem('@app/language', 'EN');
     const { result } = await renderHook(() => useTranslation(), { wrapper });
 
-    await waitFor(() => expect(result.current.language).toBe('JA'));
+    await waitFor(() => expect(result.current.language).toBe('EN'));
   });
 
   it('falls back to VN when the stored value is invalid', async () => {

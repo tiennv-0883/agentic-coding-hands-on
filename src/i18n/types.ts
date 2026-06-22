@@ -1,5 +1,5 @@
 /** Supported UI languages. Must stay value-identical to the UI's Language union. */
-export type Language = 'VN' | 'EN' | 'JA';
+export type Language = 'VN' | 'EN';
 
 /**
  * Flat, dot-namespaced translation keys. Flat (not nested) so the keys can

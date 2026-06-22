@@ -1,0 +1,107 @@
+{
+  "id": "6885:8963",
+  "depth": 0,
+  "styles": {
+    "width": "375px",
+    "height": "812px",
+    "borderRadius": "0px",
+    "mixBlendMode": "pass-through",
+    "backgroundColor": "rgba(0, 16, 26, 1)"
+  },
+  "visible": true,
+  "children": [
+    {
+      "id": "6885:8964",
+      "depth": 1,
+      "styles": { "width": "375px", "height": "812px", "zIndex": "1", "position": "absolute", "mixBlendMode": "pass-through" },
+      "itemName": "bg",
+      "itemType": "GROUP",
+      "children": [
+        {
+          "id": "6885:8965",
+          "depth": 2,
+          "styles": { "width": "375px", "height": "812px", "zIndex": "1", "position": "absolute", "background": "url(<path-to-image>) lightgray -794px -96.28px / 409.122% 111.857% no-repeat", "aspect-ratio": "121/262" },
+          "itemName": "MM_MEDIA_Keyvisual BG",
+          "itemType": "RECTANGLE",
+          "position": { "startX": 0, "startY": 0, "endX": 375, "endY": 812 }
+        }
+      ]
+    },
+    {
+      "id": "6885:8972",
+      "depth": 1,
+      "styles": { "width": "375px", "height": "104px", "zIndex": "1", "opacity": "0.9", "position": "absolute", "background": "linear-gradient(180deg, #00101A 0%, rgba(0, 16, 26, 0.30) 76.44%, rgba(0, 16, 26, 0.20) 84.62%, rgba(0, 16, 26, 0.15) 88.7%, rgba(0, 16, 26, 0.10) 92.79%, rgba(0, 16, 26, 0.05) 96.39%, rgba(0, 16, 26, 0.00) 100%)" },
+      "itemName": "header",
+      "itemType": "FRAME",
+      "position": { "startX": 0, "startY": 0, "endX": 375, "endY": 104 },
+      "children": [
+        {
+          "id": "6885:8977",
+          "styles": { "gap": "10px", "width": "48px", "height": "44px", "display": "flex", "position": "absolute", "flexDirection": "column", "alignItems": "flex-start", "justifyContent": "flex-start" },
+          "itemName": "mms_2_mm_media_logo (Logo)",
+          "itemType": "INSTANCE",
+          "position": { "startX": 20, "startY": 52, "endX": 68, "endY": 96 }
+        },
+        {
+          "id": "6885:8976",
+          "styles": { "gap": "8px", "width": "90px", "height": "32px", "display": "flex", "padding": "4px 0px 4px 8px", "position": "absolute", "alignItems": "center", "borderRadius": "4px", "flexDirection": "row", "justifyContent": "flex-start" },
+          "itemName": "mms_2.1_language (Language Selector)",
+          "itemType": "INSTANCE",
+          "position": { "startX": 265, "startY": 64, "endX": 355, "endY": 96 },
+          "children": [
+            { "id": "I6885:8976;65:2466", "itemName": "MM_MEDIA_IC VN Flag", "styles": { "width": "24px", "height": "24px" } },
+            { "id": "I6885:8976;65:2467", "itemName": "text (VN)", "styles": { "width": "22px", "height": "20px", "fontSize": "14px", "fontFamily": "Montserrat", "fontWeight": "500", "lineHeight": "20px", "letterSpacing": "0px", "textAlign": "center", "color": "rgba(255, 255, 255, 1)" }, "character": "VN" },
+            { "id": "I6885:8976;65:2468", "itemName": "MM_MEDIA_Down (dropdown arrow)", "styles": { "width": "24px", "height": "24px" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6885:8967",
+      "depth": 1,
+      "styles": { "width": "247px", "height": "109px", "position": "absolute", "background": "url(<path-to-image>) lightgray 50% / cover no-repeat" },
+      "itemName": "mms_3_MM_MEDIA_Logo/RootFuther (ROOT FURTHER)",
+      "itemType": "INSTANCE",
+      "position": { "startX": 20, "startY": 252, "endX": 267, "endY": 361 }
+    },
+    {
+      "id": "6885:8968",
+      "depth": 1,
+      "styles": { "width": "335px", "height": "40px", "fontSize": "14px", "fontFamily": "Montserrat", "fontWeight": "300", "lineHeight": "20px", "letterSpacing": "0.25px", "textAlign": "left", "color": "rgba(255, 255, 255, 1)", "position": "absolute" },
+      "itemName": "mms_4_content (Description)",
+      "itemType": "TEXT",
+      "position": { "startX": 20, "startY": 393, "endX": 355, "endY": 433 },
+      "character": "Bắt đầu hành trình của bạn cùng SAA 2025.\nĐăng nhập để khám phá!"
+    },
+    {
+      "id": "6885:8969",
+      "depth": 1,
+      "styles": { "gap": "8px", "width": "246px", "height": "40px", "display": "flex", "padding": "12px", "position": "absolute", "alignItems": "center", "borderRadius": "4px", "flexDirection": "row", "justifyContent": "center", "backgroundColor": "rgba(255, 234, 158, 1)" },
+      "itemName": "mms_5_Button (LOGIN With Google)",
+      "itemType": "INSTANCE",
+      "position": { "startX": 65, "startY": 626, "endX": 311, "endY": 666 },
+      "children": [
+        { "id": "I6885:8969;28:1998", "itemName": "Label", "styles": { "width": "140px", "height": "20px", "fontSize": "14px", "fontFamily": "Montserrat", "fontWeight": "500", "lineHeight": "20px", "letterSpacing": "0px", "textAlign": "center", "color": "rgba(0, 16, 26, 1)" }, "character": "LOGIN With Google " },
+        { "id": "I6885:8969;28:1997", "itemName": "mm_media_icon (Google icon)", "styles": { "width": "24px", "height": "24px" } }
+      ]
+    },
+    {
+      "id": "6885:8970",
+      "depth": 1,
+      "styles": { "gap": "238px", "width": "375px", "height": "48px", "display": "flex", "padding": "16px 90px 16px 90px", "position": "absolute", "alignItems": "center", "flexDirection": "row", "justifyContent": "space-between" },
+      "itemName": "footer",
+      "itemType": "FRAME",
+      "position": { "startX": 0, "startY": 764, "endX": 375, "endY": 812 },
+      "children": [
+        {
+          "id": "6885:8971",
+          "styles": { "width": "196px", "height": "16px", "fontSize": "12px", "fontFamily": "Montserrat", "fontWeight": "400", "lineHeight": "16px", "letterSpacing": "0%", "textAlign": "center", "color": "rgba(255, 255, 255, 1)" },
+          "itemName": "mms_6 (Copyright)",
+          "itemType": "TEXT",
+          "position": { "startX": 89, "startY": 780, "endX": 285, "endY": 796 },
+          "character": "Bản quyền thuộc về Sun* © 2025"
+        }
+      ]
+    }
+  ]
+}

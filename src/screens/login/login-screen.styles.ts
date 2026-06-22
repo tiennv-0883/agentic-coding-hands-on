@@ -8,11 +8,14 @@ export const loginStyles = StyleSheet.create({
     backgroundColor: '#00101A',
   },
   background: {
+    // Full-bleed background. <Image> under the New Architecture (Fabric) does
+    // not derive its size from absolute insets alone, so width/height:100%
+    // (relative to the flex:1 root) is what reliably fills the screen.
     position: 'absolute',
     top: 0,
     left: 0,
-    right: 0,
-    bottom: 0,
+    width: '100%',
+    height: '100%',
   },
   // ── Header row (logo + language selector) ──────────────────────────────────
   header: {

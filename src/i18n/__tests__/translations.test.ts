@@ -1,7 +1,7 @@
 import { translations } from '../translations';
 import { Language, TranslationKey } from '../types';
 
-const LANGUAGES: Language[] = ['VN', 'EN', 'JA'];
+const LANGUAGES: Language[] = ['VN', 'EN'];
 const KEYS: TranslationKey[] = [
   'login.description',
   'login.copyright',
@@ -33,7 +33,7 @@ describe('translations', () => {
     expect(translations.EN['login.description']).toBe(
       'Start your journey with SAA 2025.\nLog in to explore!',
     );
-    expect(translations.JA['login.description']).not.toBe(
+    expect(translations.EN['login.description']).not.toBe(
       translations.VN['login.description'],
     );
   });

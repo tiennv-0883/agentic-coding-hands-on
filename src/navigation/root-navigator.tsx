@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import {
+  DefaultTheme,
   NavigationContainer,
   createNavigationContainerRef,
+  type Theme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../auth/auth-context';
@@ -13,6 +15,14 @@ import type { AppStackParamList, AuthStackParamList } from './types';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 export const navigationRef = createNavigationContainerRef<AppStackParamList>();
+
+// Dark navigation theme so the area behind screens / rounded tab-bar corners
+// is the app's dark page color (#00101A) — not the default white (which leaked
+// as white wedges at the tab bar's rounded top corners).
+const navTheme: Theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: '#00101A' },
+};
 
 /**
  * Session-gated root navigator.
@@ -49,7 +59,7 @@ export function RootNavigator(): React.JSX.Element {
   }
 
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} theme={navTheme}>
       {session ? (
         <AppStack />
       ) : (

@@ -9,20 +9,30 @@ values ('kudos', true)
 on conflict (key) do update set enabled = excluded.enabled;
 
 -- ─── awards ─────────────────────────────────────────────────────────────────
--- image_key references local bundled RN assets (src/assets/home/top_talent.png etc.).
--- Populated here so the data layer can map key → require() at runtime (phase 6).
+-- image_key references local bundled RN assets; the data layer maps key → require().
+-- Idempotent: remove these seed rows first (clears any earlier duplicates), then
+-- re-insert. Safe to run repeatedly; only touches these 3 keys.
+delete from public.awards
+where image_key in ('top_talent', 'top_project', 'top_project_leader');
+
 insert into public.awards (name, image_key, description, sort_order)
 values
   (
     'Top Talent',
     'top_talent',
-    'Giải thưởng dành cho cá nhân xuất sắc nhất.',
+    'Giải thưởng Top Talent vinh danh những cá nhân xuất sắc nhất.',
     1
   ),
   (
     'Top Project',
     'top_project',
-    'Giải thưởng dành cho dự án xuất sắc nhất.',
+    'Giải thưởng Top Project vinh danh các tập thể dự án xuất sắc nhất.',
     2
+  ),
+  (
+    'Top Project Leader',
+    'top_project_leader',
+    'Giải thưởng Top Project Leader vinh danh những nhà lãnh đạo dự án xuất sắc nhất.',
+    3
   )
 on conflict do nothing;

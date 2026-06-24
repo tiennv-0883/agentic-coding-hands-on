@@ -17,16 +17,21 @@ export function ThemeDescription(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
+  // Node 6885:9028: width 335 (x20..355), height 240, starts at y637 (40px below hero end y597)
+  // container paddingHorizontal 20 = left margin; top margin from hero is ~40px
   container: {
     paddingHorizontal: 20,
-    paddingVertical: 20,
+    paddingTop: 40,
+    paddingBottom: 8,
   },
+  // Node 6885:9029 txt: fontSize 14, fontWeight 300, lineHeight 20, letterSpacing 0.25
+  // backgroundColor rgba(255,255,255,1) → text color white
   text: {
     fontFamily: 'Montserrat',
     fontWeight: '300',
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 20,
-    color: 'rgba(255,255,255,0.8)',
-    letterSpacing: 0.2,
+    color: '#FFFFFF',
+    letterSpacing: 0.25,
   },
 });

@@ -33,8 +33,10 @@ export interface Translations {
   'home.hero.days': string;
   'home.hero.hours': string;
   'home.hero.minutes': string;
-  'home.hero.time': string;
-  'home.hero.venue': string;
+  'home.hero.time_label': string;
+  'home.hero.time_value': string;
+  'home.hero.venue_label': string;
+  'home.hero.venue_value': string;
   'home.hero.livestream': string;
   'home.hero.about_award': string;
   'home.hero.about_kudos': string;

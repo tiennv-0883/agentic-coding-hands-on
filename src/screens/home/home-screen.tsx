@@ -43,15 +43,6 @@ export function HomeScreen(): React.JSX.Element {
 
   return (
     <View style={styles.root}>
-      {/* Sticky header — rendered outside ScrollView so it doesn't scroll */}
-      <HomeHeader
-        hasUnread={hasUnread}
-        selectedLanguage={language}
-        onLanguageChange={setLanguage}
-        onSearchPress={handleSearch}
-        onBellPress={handleBell}
-      />
-
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -67,9 +58,6 @@ export function HomeScreen(): React.JSX.Element {
         {/* Theme description paragraph */}
         <ThemeDescription />
 
-        {/* Divider */}
-        <View style={styles.divider} />
-
         {/* Awards section */}
         <AwardsSection
           awards={awards}
@@ -81,16 +69,23 @@ export function HomeScreen(): React.JSX.Element {
         />
 
         {/* Kudos section — hidden when feature flag is false (TC_GUI_005 / TC_FUN_011) */}
-        {isKudosEnabled && (
-          <>
-            <View style={styles.divider} />
-            <KudosSection onKudosDetail={handleKudosDetail} />
-          </>
-        )}
+        {isKudosEnabled && <KudosSection onKudosDetail={handleKudosDetail} />}
 
-        {/* Bottom padding so FAB doesn't overlap last content */}
+        {/* Bottom spacer so the FAB doesn't overlap the last content */}
         <View style={styles.fabSpacer} />
       </ScrollView>
+
+      {/* Floating transparent header — overlays the scroll so the hero
+          background shows through its gradient (it doesn't consume layout). */}
+      <View style={styles.headerOverlay} pointerEvents="box-none">
+        <HomeHeader
+          hasUnread={hasUnread}
+          selectedLanguage={language}
+          onLanguageChange={setLanguage}
+          onSearchPress={handleSearch}
+          onBellPress={handleBell}
+        />
+      </View>
 
       {/* FAB floats above tab bar */}
       <HomeFab onPenPress={handleFabPen} onKudosPress={handleFabKudos} />
@@ -106,13 +101,16 @@ const styles = StyleSheet.create({
   scroll: {
     flex: 1,
   },
+  // Header floats over the scroll content (transparent gradient reveals hero bg)
+  headerOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+  },
   scrollContent: {
     flexGrow: 1,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(153,140,95,0.2)',
-    marginHorizontal: 20,
   },
   fabSpacer: {
     height: 80,

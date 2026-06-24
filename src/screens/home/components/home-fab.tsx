@@ -68,36 +68,42 @@ export function HomeFab({
 }
 
 const styles = StyleSheet.create({
+  // Node 6885:9058: inline-flex, box-shadow '0 4px 4px 0 rgba(0,0,0,0.25), 0 0 6px 0 #FAE287'
+  // Node I6885:9058;75:2162 button: width 89, height 48, padding 8, borderRadius 100px, gap 8
+  // backgroundColor rgba(255,234,158,1) = cream gold
+  // Position: x266..355 y1790..1838 → right: 20, bottom ~above nav
   fab: {
     position: 'absolute',
-    bottom: 16,
-    right: 16,
+    bottom: 80,
+    right: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFEA9E',
-    borderRadius: 28,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    gap: 4,
-    // Shadow
-    shadowColor: '#000',
+    backgroundColor: 'rgba(255,234,158,1)',
+    borderRadius: 100,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    gap: 8,
+    // box-shadow: 0 4px 4px 0 rgba(0,0,0,0.25), 0 0 6px 0 #FAE287
+    shadowColor: '#FAE287',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
     elevation: 8,
   },
+  // Each icon touchable — no extra padding, icons are 24x24
   fabButton: {
-    padding: 4,
+    padding: 0,
   },
+  // Icons: 24x24, tint dark to contrast against gold bg
   fabIcon: {
     width: 24,
     height: 24,
     tintColor: '#00101A',
   },
+  // Divider: vertical separator between pen and kudos icon (from node I6885:9058;75:2165 9px wide separator char)
   divider: {
     width: 1,
-    height: 22,
-    backgroundColor: 'rgba(0,16,26,0.25)',
-    marginHorizontal: 4,
+    height: 32,
+    backgroundColor: 'rgba(0,16,26,0.35)',
   },
 });

@@ -8,9 +8,6 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>KudosApp</string>
-	<!-- Google Sign-In: replace the placeholders below with your iOS OAuth client ID.
-	     GIDClientID = "<reversed?no> the iOS client ID" e.g. 1234-abc.apps.googleusercontent.com
-	     CFBundleURLSchemes = the REVERSED iOS client ID e.g. com.googleusercontent.apps.1234-abc -->
 	<key>GIDClientID</key>
 	<string>66959875665-1nqg5q5gfgmvo4s868ch87c3n5ingv8p.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
@@ -50,7 +47,7 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string/>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -72,5 +69,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>DigitalNumbers-Regular.ttf</string>
+	</array>
 </dict>
 </plist>

@@ -7,9 +7,13 @@ import type { MainTabsParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabsParamList>();
 
+// Node 6885:9056: nav bar height 72, width 375
+// Node I6885:9056;75:2007: background rgba(255,234,158,0.15), borderRadius 20 20 0 0, padding 0 24
+// Active tab label color rgba(255,234,158,1), inactive white
+// Label fontSize 12, fontWeight 400, lineHeight 16
 const ACTIVE_COLOR = '#FFEA9E';
-const INACTIVE_COLOR = 'rgba(255, 234, 158, 0.4)';
-const BAR_BACKGROUND = '#00101A';
+// Node I6885:9056;75:2014/2017/2020: inactive label is full white (not dimmed)
+const INACTIVE_COLOR = '#FFFFFF';
 
 // Bundled PNG tab icons (24x24 per design spec)
 const TAB_ICONS = {
@@ -48,14 +52,36 @@ export function MainTabs(): React.JSX.Element {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        // Node 6885:9056 / 75:2007: height 72, padding 0 24, NO dark base —
+        // a translucent rgba(255,234,158,0.15) "frosted glass" over the content.
+        // Absolute so the scroll content sits behind it (visible through the tint).
+        // (RN has no backdrop blur natively; the design's blur(20px) is approximated
+        // by the translucent tint — add @react-native-community/blur for true blur.)
         tabBarStyle: {
-          backgroundColor: BAR_BACKGROUND,
-          borderTopColor: 'rgba(255,234,158,0.12)',
-          borderTopWidth: 1,
+          height: 72,
+          // Opaque (NOT see-through). Equivalent of the design's 15% gold tint
+          // over the dark page (#00101A) = #26312E. In-flow (not absolute) so
+          // content never bleeds through.
+          backgroundColor: '#26312E',
+          borderTopWidth: 0,
+          // Rounded top corners (per request) — reveals the darker page behind.
+          borderTopLeftRadius: 16,
+          borderTopRightRadius: 16,
+          borderBottomLeftRadius: 0,
+          borderBottomRightRadius: 0,
+          paddingHorizontal: 24,
+          elevation: 0,
         },
         tabBarActiveTintColor: ACTIVE_COLOR,
         tabBarInactiveTintColor: INACTIVE_COLOR,
-        tabBarLabelStyle: { fontSize: 11, marginBottom: 2 },
+        // Label: fontSize 12, fontWeight 400, lineHeight 16 — from node I6885:9056;75:2011
+        tabBarLabelStyle: {
+          fontFamily: 'Montserrat',
+          fontSize: 12,
+          fontWeight: '400',
+          lineHeight: 16,
+          marginBottom: 8,
+        },
       }}>
       <Tab.Screen
         name="Home"

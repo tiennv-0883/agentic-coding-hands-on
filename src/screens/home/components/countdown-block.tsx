@@ -1,27 +1,63 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 const FONT_FAMILY = 'Montserrat';
+// "Digital Numbers" (bundled TTF) — the exact 7-segment face from the design.
+// iOS resolves by family name; Android by the file name (no extension).
+const DIGIT_FONT = Platform.select({
+  ios: 'Digital Numbers',
+  android: 'DigitalNumbers-Regular',
+  default: 'Digital Numbers',
+});
 
 interface CountdownBlockProps {
   value: number;
   label: string;
 }
 
+/** One frosted digit cell with the exact Figma gradient (node 6885:8992). */
+function DigitCell({ char }: { char: string }): React.JSX.Element {
+  return (
+    <View style={styles.digitCell}>
+      <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Defs>
+          <LinearGradient id="cellGrad" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={1} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0.1} />
+          </LinearGradient>
+        </Defs>
+        {/* gradient fill at 0.5 opacity (the border stays full-opacity on the View) */}
+        <Rect
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          fill="url(#cellGrad)"
+          opacity={0.5}
+        />
+      </Svg>
+      <Text style={styles.digit}>{char}</Text>
+    </View>
+  );
+}
+
 /**
- * Single digit block for the hero countdown (days / hours / minutes).
- * Dark cell with cream numeral and gold label below.
+ * One countdown unit (days / hours / minutes) — node 6885:8989.
+ *  - two digit cells (tens + units), gap 8 (node 6885:8990)
+ *  - label below, Montserrat 400 18px (node 6885:8997)
  */
 export function CountdownBlock({
   value,
   label,
 }: CountdownBlockProps): React.JSX.Element {
-  const display = String(value).padStart(2, '0');
+  const [tens, units] = String(value).padStart(2, '0').split('');
 
   return (
     <View style={styles.container}>
-      <View style={styles.digitCell}>
-        <Text style={styles.digit}>{display}</Text>
+      <View style={styles.numberRow}>
+        <DigitCell char={tens} />
+        <DigitCell char={units} />
       </View>
       <Text style={styles.label}>{label}</Text>
     </View>
@@ -29,32 +65,44 @@ export function CountdownBlock({
 }
 
 const styles = StyleSheet.create({
+  // Node 6885:8989: column, alignItems center, gap 4
   container: {
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
   },
+  // Node 6885:8990 "number": row, gap 8, height 56
+  numberRow: {
+    flexDirection: 'row',
+    gap: 8,
+    height: 56,
+  },
+  // Node 6885:8992: 32x56, radius 8, 0.5px #FFEA9E border (gradient fill via Svg)
   digitCell: {
-    width: 72,
-    height: 72,
+    width: 32,
+    height: 56,
     borderRadius: 8,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    borderWidth: 1,
-    borderColor: '#998C5F',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#FFEA9E',
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Node 6885:8993 digit: 32px "Digital Numbers" (digital), white, centered
   digit: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: '700',
+    fontFamily: DIGIT_FONT,
     fontSize: 32,
-    color: '#FFEA9E',
-    letterSpacing: 2,
+    lineHeight: 56,
+    color: '#FFFFFF',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
+  // Node 6885:8997 label: Montserrat 400, 18px, lineHeight 24, letterSpacing 0.5
   label: {
     fontFamily: FONT_FAMILY,
-    fontWeight: '600',
-    fontSize: 10,
-    letterSpacing: 1.5,
-    color: 'rgba(255,255,255,0.7)',
+    fontWeight: '400',
+    fontSize: 18,
+    letterSpacing: 0.5,
+    lineHeight: 24,
+    color: '#FFFFFF',
   },
 });

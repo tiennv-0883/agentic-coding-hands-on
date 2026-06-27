@@ -85,3 +85,19 @@ jest.mock('./src/lib/supabase', () => ({
     return (globalThis as any).mockSupabaseInstance;
   },
 }));
+
+// react-native-markdown-display: lightweight mock that renders children as text.
+// Allows getByText to find body content in tests.
+jest.mock('react-native-markdown-display', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return function MockMarkdown({ children }: any) {
+    return React.createElement(Text, null, children);
+  };
+});
+
+// react-native-image-picker: mock launchImageLibrary + launchCamera
+jest.mock('react-native-image-picker', () => ({
+  launchImageLibrary: jest.fn(() => Promise.resolve({ assets: [] })),
+  launchCamera: jest.fn(() => Promise.resolve({ assets: [] })),
+}));

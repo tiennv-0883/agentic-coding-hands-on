@@ -1,0 +1,53 @@
+import { SpotlightNameNode } from './spotlight-word-cloud';
+
+/**
+ * Mock name pool sourced from Figma design (mms_B.7.2).
+ * Used as default prop value for standalone preview.
+ * Replace with real API data in integration phase (phase 10).
+ */
+export const SPOTLIGHT_MOCK_NAMES: SpotlightNameNode[] = [
+  { name: 'Đỗ Hoàng Hiệp', weight: 52 },
+  { name: 'Dương Thúy An', weight: 47 },
+  { name: 'Mai Phương Thúy', weight: 44 },
+  { name: 'Nguyễn Văn Quy', weight: 40 },
+  { name: 'Lê Kiều Trang', weight: 38 },
+  { name: 'Nguyễn Bá Chức', weight: 36 },
+  { name: 'Nguyễn Hoàng Linh', weight: 35 },
+  { name: 'Trần Minh Khôi', weight: 33 },
+  { name: 'Phạm Thanh Hà', weight: 31 },
+  { name: 'Huỳnh Dương Xuân', weight: 29 },
+  { name: 'Lê Thị Hoa', weight: 28 },
+  { name: 'Võ Thành Danh', weight: 27 },
+  { name: 'Bùi Quang Minh', weight: 26 },
+  { name: 'Nguyễn Thị Lan', weight: 25 },
+  { name: 'Trần Văn Bình', weight: 24 },
+  { name: 'Phan Thị Hạnh', weight: 23 },
+  { name: 'Lê Văn Dũng', weight: 22 },
+  { name: 'Ngô Thị Thu', weight: 21 },
+  { name: 'Phạm Văn Hùng', weight: 20 },
+  { name: 'Trần Thị Nga', weight: 19 },
+  { name: 'Đinh Quốc Tuấn', weight: 18 },
+  { name: 'Hoàng Minh Tú', weight: 17 },
+  { name: 'Đặng Thị Bích', weight: 16 },
+  { name: 'Lý Hoàng Nam', weight: 15 },
+  { name: 'Nguyễn Thế Anh', weight: 14 },
+  { name: 'Trương Thị Yến', weight: 13 },
+  { name: 'Vũ Đình Lâm', weight: 12 },
+  { name: 'Cao Thị Liên', weight: 11 },
+  { name: 'Đoàn Văn Khải', weight: 10 },
+  { name: 'Lưu Thị Nhung', weight: 9 },
+  { name: 'Tô Minh Đức', weight: 9 },
+  { name: 'Phan Quốc Bảo', weight: 8 },
+  { name: 'Nguyễn Thị Hồng', weight: 8 },
+  { name: 'Bùi Văn Tài', weight: 7 },
+  { name: 'Trần Thị Kim', weight: 7 },
+  { name: 'Lê Hoàng Phúc', weight: 6 },
+  { name: 'Mai Thị Xuân', weight: 6 },
+  { name: 'Hoàng Văn Tuấn', weight: 5 },
+  { name: 'Nguyễn Thị Phương', weight: 5 },
+  { name: 'Phạm Quang Vinh', weight: 4 },
+  { name: 'Trần Đức Lợi', weight: 4 },
+  { name: 'Lê Thị Mỹ Linh', weight: 3 },
+  { name: 'Võ Minh Tuấn', weight: 3 },
+  { name: 'Nguyễn Đức Hiếu', weight: 2 },
+];

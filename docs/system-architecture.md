@@ -120,11 +120,11 @@ All tables live in the `public` schema with RLS enforced.
 | `feature_flags` | `key` (PK), `enabled` | `authenticated` SELECT all rows |
 | `notifications` | `id`, `user_id` → `auth.users`, `title`, `body`, `read_at`, `created_at` | `authenticated` SELECT where `user_id = auth.uid()` |
 
-**Seeded values:** `awards` — "Top Talent" (sort 1, quantity 10, Cá nhân, 7.000.000 VNĐ), "Top Project" (sort 2, quantity 2, Tập thể, 15.000.000 VNĐ), "Top Project Leader" (sort 3, quantity 3, Cá nhân, 7.000.000 VNĐ), "Best Manager" (sort 4, quantity 1, Cá nhân, 10.000.000 VNĐ), "Signature 2025 - Creator" (sort 5, multi-prize: individual 5.000.000 VNĐ / team 8.000.000 VNĐ — stored in `prizes jsonb`, `prize_value` is NULL). All five awards have complete detail data; Signature is the only award with multiple prize tiers. `feature_flags` — `kudos = true`.
+**Seeded values:** `awards` — "Top Talent" (sort 1, quantity 10, Cá nhân, 7.000.000 VNĐ), "Top Project" (sort 2, quantity 2, Tập thể, 15.000.000 VNĐ), "Top Project Leader" (sort 3, quantity 3, Cá nhân, 7.000.000 VNĐ), "Best Manager" (sort 4, quantity 1, Cá nhân, 10.000.000 VNĐ), "Signature 2025 - Creator" (sort 5, multi-prize: individual 5.000.000 VNĐ / team 8.000.000 VNĐ — stored in `prizes jsonb`, `prize_value` is NULL), "MVP (Most Valuable Person)" (sort 6, quantity 1, Cá nhân, 15.000.000 VNĐ — stored in `prizes jsonb`). All six awards have complete detail data; Signature and MVP use the `prizes jsonb` column while the first four use `prize_value`. `feature_flags` — `kudos = true`.
 
 `awards.image_key` references a locally bundled RN asset (e.g. `top_talent` → `src/assets/home/top_talent.png`). The mapping is resolved in the data layer at runtime.
 
-Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`, `0008_awards_detail_fields.sql`, `0009_top_project_award.sql`, `0010_top_project_leader_award.sql`, `0011_best_manager_award.sql`, `0012_signature_creator_award.sql`.
+Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`, `0008_awards_detail_fields.sql`, `0009_top_project_award.sql`, `0010_top_project_leader_award.sql`, `0011_best_manager_award.sql`, `0012_signature_creator_award.sql`, `0013_mvp_award.sql`.
 Apply instructions: `supabase/README.md`.
 
 ### Kudos tables

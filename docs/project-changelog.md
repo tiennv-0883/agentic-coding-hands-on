@@ -2,6 +2,14 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.7.5] — 2026-06-27
+
+### Added
+
+- **MVP award** — migration `0013_mvp_award.sql` seeds a new "MVP (Most Valuable Person)" award (sort 6, quantity 1, Cá nhân, prize 15.000.000 VNĐ stored as a single entry in the `prizes jsonb` column). No schema change; the `prizes` column was introduced in `0012`. The award-category dropdown on the Award Detail screen now has 6 entries.
+
+---
+
 ## [0.7.4] — 2026-06-27
 
 ### Added

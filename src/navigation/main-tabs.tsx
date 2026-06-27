@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/home/home-screen';
+import { SunKudosScreen } from '../screens/kudos/sun-kudos-screen';
 import { PlaceholderScreen } from '../screens/placeholder/placeholder-screen';
 import type { MainTabsParamList } from './types';
 
@@ -105,14 +106,14 @@ export function MainTabs(): React.JSX.Element {
       </Tab.Screen>
       <Tab.Screen
         name="Kudos"
+        component={SunKudosScreen}
         options={{
           tabBarLabel: 'Kudos',
           tabBarIcon: ({ focused }) => (
             <TabIcon name="Kudos" focused={focused} />
           ),
-        }}>
-        {() => <PlaceholderScreen title="Kudos" />}
-      </Tab.Screen>
+        }}
+      />
       <Tab.Screen
         name="Profile"
         options={{

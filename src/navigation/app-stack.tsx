@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { MainTabs } from './main-tabs';
 import { AccessDeniedScreen } from '../screens/access-denied/access-denied-screen';
 import { PlaceholderScreen } from '../screens/placeholder/placeholder-screen';
+import { WriteKudoScreen } from '../screens/kudos/write-kudo/write-kudo-screen';
+import { SearchScreen } from '../screens/kudos/search';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -16,9 +18,7 @@ export function AppStack(): React.JSX.Element {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="MainTabs" component={MainTabs} />
-      <Stack.Screen name="Search">
-        {() => <PlaceholderScreen title="Search" />}
-      </Stack.Screen>
+      <Stack.Screen name="Search" component={SearchScreen} />
       <Stack.Screen name="Notifications">
         {() => <PlaceholderScreen title="Notifications" />}
       </Stack.Screen>
@@ -34,11 +34,12 @@ export function AppStack(): React.JSX.Element {
       <Stack.Screen name="KudosDetail">
         {() => <PlaceholderScreen title="Kudos Detail" />}
       </Stack.Screen>
-      <Stack.Screen name="WriteKudo">
-        {() => <PlaceholderScreen title="Write a Kudo" />}
-      </Stack.Screen>
+      <Stack.Screen name="WriteKudo" component={WriteKudoScreen} />
       <Stack.Screen name="KudosFeed">
         {() => <PlaceholderScreen title="Kudos Feed" />}
+      </Stack.Screen>
+      <Stack.Screen name="KudosProfile">
+        {() => <PlaceholderScreen title="Profile" />}
       </Stack.Screen>
       <Stack.Screen name="AccessDenied" component={AccessDeniedScreen} />
     </Stack.Navigator>

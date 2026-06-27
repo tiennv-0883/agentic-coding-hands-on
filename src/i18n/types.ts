@@ -28,6 +28,10 @@ export interface Translations {
   'home.kudos.new_badge': string;
   'home.kudos.description': string;
   'home.kudos.detail': string;
+  // Kudos card shared actions
+  'kudos.card.copy_link': string;
+  'kudos.card.view_detail': string;
+  'kudos.card.anonymous': string;
   'home.hero.coming_soon': string;
   'home.hero.event_ended': string;
   'home.hero.days': string;
@@ -41,6 +45,64 @@ export interface Translations {
   'home.hero.about_award': string;
   'home.hero.about_kudos': string;
   'home.theme.description': string;
+  // Sun*Kudos screen — hero + send button
+  'kudos.hero.tagline': string;
+  'kudos.hero.wordmark': string;
+  'kudos.send_button.label': string;
+  // Highlight section
+  'kudos.highlight.section_label': string;
+  'kudos.highlight.section_title': string;
+  'kudos.highlight.filter_hashtag': string;
+  'kudos.highlight.filter_department': string;
+  'kudos.highlight.empty': string;
+  'kudos.highlight.pagination_label': string;
+  // All-Kudos section — stats block
+  'kudos.stats.received': string;
+  'kudos.stats.sent': string;
+  'kudos.stats.hearts': string;
+  'kudos.stats.secret_box_opened': string;
+  'kudos.stats.secret_box_unopened': string;
+  'kudos.stats.open_secret_box': string;
+  // All-Kudos section — gift recipients
+  'kudos.recipients.title': string;
+  'kudos.recipients.empty': string;
+  // All-Kudos section — feed
+  'kudos.feed.empty': string;
+  'kudos.feed.view_all': string;
+  // All-Kudos section — section header
+  'kudos.all.section_label': string;
+  'kudos.all.section_title': string;
+  // Spotlight section header + empty state
+  'kudos.spotlight.section_label': string;
+  'kudos.spotlight.section_title': string;
+  'kudos.spotlight.empty': string;
+  // Toast messages
+  'kudos.toast.link_copied': string;
+  // Write Kudo screen
+  'kudos.write.header_title': string;
+  'kudos.write.form_title': string;
+  'kudos.write.recipient_label': string;
+  'kudos.write.recipient_placeholder': string;
+  'kudos.write.recipient_search_title': string;
+  'kudos.write.title_label': string;
+  'kudos.write.title_placeholder': string;
+  'kudos.write.title_helper': string;
+  'kudos.write.message_placeholder': string;
+  'kudos.write.message_hint': string;
+  'kudos.write.hashtag_label': string;
+  'kudos.write.hashtag_add': string;
+  'kudos.write.hashtag_picker_title': string;
+  'kudos.write.image_label': string;
+  'kudos.write.image_add': string;
+  'kudos.write.anonymous_label': string;
+  'kudos.write.nickname_label': string;
+  'kudos.write.nickname_placeholder': string;
+  'kudos.write.cancel': string;
+  'kudos.write.submit': string;
+  'kudos.write.submitting': string;
+  'kudos.search.placeholder': string;
+  'kudos.search.empty': string;
+  'kudos.search.error': string;
 }
 
 export type TranslationKey = keyof Translations;

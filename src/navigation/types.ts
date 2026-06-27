@@ -27,6 +27,7 @@ export type AppStackParamList = {
   KudosDetail: { kudosId: string };
   WriteKudo: undefined;
   KudosFeed: undefined;
+  KudosProfile: { sunnerId: string };
   AccessDenied: undefined;
 };
 

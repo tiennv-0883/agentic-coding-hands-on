@@ -10,7 +10,8 @@ App.tsx
     └── I18nProvider          (src/i18n/i18n-context.tsx)
         └── AuthProvider      (src/auth/auth-context.tsx)
             └── AppQueryProvider  (src/data/query-client.tsx — wraps react-query QueryClient)
-                └── RootNavigator (src/navigation/root-navigator.tsx)
+                └── ToastProvider (src/features/kudos/toast — in-app toast notifications)
+                    └── RootNavigator (src/navigation/root-navigator.tsx)
 ```
 
 `configureGoogleSignin()` runs at module load in `App.tsx` — idempotent, guarded by a module-level flag so hot-reload cannot double-configure.
@@ -60,15 +61,16 @@ AppStack (NativeStack)
 └── MainTabs (BottomTabs — initial screen)
     ├── Home       → HomeScreen           label "SAA 2025"
     ├── Awards     → PlaceholderScreen    label "Awards"
-    ├── Kudos      → PlaceholderScreen    label "Kudos"
+    ├── Kudos      → KudosScreen          label "Kudos"
     └── Profile    → PlaceholderScreen    label "Profile"
-├── Search          → PlaceholderScreen   (stack destination, over tab bar)
+├── KudosProfile    → KudosProfileScreen  (stack destination, over tab bar)
+├── Search          → SearchScreen         (stack destination, over tab bar — sunner search)
 ├── Notifications   → PlaceholderScreen
 ├── AwardDetail     → PlaceholderScreen
 ├── AwardsOverview  → PlaceholderScreen
 ├── KudosOverview   → PlaceholderScreen
 ├── KudosDetail     → PlaceholderScreen
-├── WriteKudo       → PlaceholderScreen
+├── WriteKudo       → WriteKudoScreen      (real — compose kudo form)
 ├── KudosFeed       → PlaceholderScreen
 └── AccessDenied    → AccessDeniedScreen
 ```
@@ -108,7 +110,9 @@ Key files:
 
 ## Data Model
 
-Three tables power the Home screen. All live in the `public` schema with RLS enforced.
+All tables live in the `public` schema with RLS enforced.
+
+### Home tables
 
 | Table | Key columns | RLS policy |
 | --- | --- | --- |
@@ -123,18 +127,58 @@ Three tables power the Home screen. All live in the `public` schema with RLS enf
 Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`.
 Apply instructions: `supabase/README.md`.
 
+### Kudos tables
+
+| Table | Key columns | RLS policy |
+| --- | --- | --- |
+| `sunners` | `id`, `user_id` → `auth.users`, `full_name`, `avatar_url`, `department_id`, `created_at` | `authenticated` SELECT all rows |
+| `departments` | `id`, `name`, `created_at` | `authenticated` SELECT all rows |
+| `hashtags` | `id`, `name`, `created_at` | `authenticated` SELECT all rows |
+| `kudos` | `id`, `sender_id` → `sunners`, `message`, `is_public`, `created_at` | `authenticated` SELECT (public or own rows) |
+| `kudo_hashtags` | `kudo_id` → `kudos`, `hashtag_id` → `hashtags` | `authenticated` SELECT all rows |
+| `kudo_hearts` | `id`, `kudo_id` → `kudos`, `user_id` → `auth.users`, `created_at` | `authenticated` SELECT all rows; INSERT/DELETE own rows |
+| `gift_recipients` | `id`, `kudo_id` → `kudos`, `recipient_id` → `sunners` | `authenticated` SELECT all rows |
+| `secret_boxes` | `id`, `sender_id` → `sunners`, `recipient_id` → `sunners`, `message`, `opened_at`, `created_at` | `authenticated` SELECT where sender or recipient |
+| `app_config` | `key` (PK), `value` | `authenticated` SELECT all rows |
+
+**RPC:** `toggle_heart(kudo_id uuid)` — inserts or deletes the calling user's heart on a kudo (upsert/delete pattern); returns the new heart count.
+
+Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`.
+
+### Storage
+
+| Bucket | Purpose | RLS |
+| --- | --- | --- |
+| `kudos-photos` | Images uploaded with kudo posts | `authenticated` INSERT own objects; `authenticated` SELECT all objects |
+
+Migration files: `supabase/migrations/0005_kudos_storage.sql` (bucket + RLS), `0006_kudos_rls_write.sql` (INSERT policies on `kudos` + `kudo_hashtags`).
+
 ### Data layer
 
 ```text
 src/data/
-├── types.ts           — Award, Notification, FeatureFlag row types
-├── queries.ts         — fetchAwards(), fetchFeatureFlagEnabled(), fetchUnreadNotificationCount()
-├── query-keys.ts      — stable react-query key factory
-├── use-awards.ts      — useAwards() → { awards, isLoading, isError, isEmpty, refetch }
-├── use-kudos-flag.ts  — useKudosFlag() → { isKudosEnabled, isLoading, isError }
-├── use-unread-count.ts — useUnreadCount() → { unreadCount, hasUnread, isLoading, isError, refetch }
-├── map-api-error.ts   — mapApiError(e) → 'unauthorized'|'forbidden'|'unknown'
-└── query-client.tsx   — queryClient, setAuthActions(), AppQueryProvider
+├── types.ts                  — Award, Notification, FeatureFlag row types
+├── kudos-types.ts            — Sunner, Department, Hashtag, Kudo, KudoHeart, etc. row types
+├── queries.ts                — fetchAwards(), fetchFeatureFlagEnabled(), fetchUnreadNotificationCount()
+├── kudos-queries.ts          — fetchKudosFeed(), fetchHashtags(), fetchKudosStats(), etc.
+├── query-keys.ts             — stable react-query key factory
+├── use-awards.ts             — useAwards() → { awards, isLoading, isError, isEmpty, refetch }
+├── use-kudos-flag.ts         — useKudosFlag() → { isKudosEnabled, isLoading, isError }
+├── use-unread-count.ts       — useUnreadCount() → { unreadCount, hasUnread, isLoading, isError, refetch }
+├── use-kudos-feed.ts         — useKudosFeed() → paginated kudos list
+├── use-kudos-hashtags.ts     — useKudosHashtags() → hashtag list for filters
+├── use-kudos-hearts.ts       — useKudosHearts() / useToggleHeart() → heart state + toggle_heart RPC
+├── use-kudos-recipients.ts   — useKudosRecipients() → recipients list
+├── use-kudos-stats.ts        — useKudosStats() → aggregate stats
+├── use-kudos-secret-box.ts   — useKudosSecretBox() → secret box for current user
+├── use-kudos-spotlight.ts    — useKudosSpotlight() → spotlight word-cloud data
+├── use-search-sunners.ts     — useSearchSunners(query) → debounced sunner search for recipient picker
+├── use-search-sunners-paged.ts — useSearchSunnersPaged(query) → infinite-scroll sunner search (10/page) for Search screen
+├── use-create-kudo.ts        — useCreateKudo() → mutation: upload images → insert kudo + hashtags
+├── write-kudo-validation.ts  — form validation rules for the compose screen
+├── markdown-format.ts        — markdown utility helpers
+├── map-api-error.ts          — mapApiError(e) → 'unauthorized'|'forbidden'|'unknown'
+└── query-client.tsx          — queryClient, setAuthActions(), AppQueryProvider
 ```
 
 **401/403 routing** (no nav import cycle): `setAuthActions({ onUnauthorized, onForbidden })` is called by `RootNavigator` on mount. `QueryCache.onError` invokes the registered callback; the data layer has zero dependency on navigation.
@@ -197,6 +241,8 @@ The reversed client ID registers the URL scheme that the Google Sign-In SDK uses
 npm install          # or yarn
 cd ios && pod install && cd ..
 ```
+
+> **Note:** Two packages require native linking — `pod install` must be re-run whenever either is first installed or updated: `@react-native-clipboard/clipboard` (Sun*Kudos copy-link) and `react-native-image-picker` (Write-Kudo photo upload). `react-native-markdown-display` is JS-only and does not require `pod install`.
 
 ### 5. Enable Google provider in Supabase
 

@@ -2,6 +2,48 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.5.0] — 2026-06-27
+
+### Added
+
+- **Search screen** — `src/screens/kudos/search/` is now fully implemented (was `PlaceholderScreen`). Realtime debounced sunner search (300 ms) by `full_name` via Supabase; infinite-scroll pagination (10 rows/page via `useInfiniteQuery`); result rows show avatar + name + department name; empty and error states handled; tap on a result navigates to `KudosProfile`. Email search is out of scope (no `email` column in `sunners`).
+- **Search route wired** — `AppStack` now renders `SearchScreen` for the `Search` destination.
+- **Data layer** — `use-search-sunners-paged` hook (`src/data/use-search-sunners-paged.ts`) with `sunnerSearchPaged` key added to `query-keys.ts`.
+- **i18n** — `kudos.search.placeholder`, `kudos.search.empty`, `kudos.search.error` keys added to VN and EN translations.
+
+---
+
+## [0.4.0] — 2026-06-27
+
+### Added
+
+- **Write Kudo screen** — `src/screens/kudos/write-kudo/` is now fully implemented (was `PlaceholderScreen`). Form fields: recipient search, Danh hiệu/title, markdown rich-text message with toolbar, hashtag picker (≤5), image upload (≤5), anonymous toggle, submit/cancel.
+- **WriteKudo route wired** — `AppStack` now renders `WriteKudoScreen` for the `WriteKudo` destination.
+- **Supabase Storage** — `kudos-photos` bucket created with RLS (migration `0005_kudos_storage.sql`).
+- **Write RLS policies** — INSERT policies on `kudos` and `kudo_hashtags` tables (migration `0006_kudos_rls_write.sql`). Both migrations must be applied to any hosted Supabase project.
+- **Data layer** — `use-search-sunners` (recipient search), `use-create-kudo` (mutation hook), `create-kudo` (Supabase insert), `upload-kudo-images` (Storage upload), `write-kudo-validation`, `markdown-format` — all under `src/data/` and `src/features/kudos/`.
+- **Markdown rendering** — `KudosCard` body now renders markdown via `react-native-markdown-display`.
+- **New native dep** — `react-native-image-picker`; requires `pod install` after `npm install` / `yarn`.
+- **New JS dep** — `react-native-markdown-display` (no native linking required).
+
+---
+
+## [0.3.0] — 2026-06-24
+
+### Added
+
+- **Sun*Kudos screen** — full `src/screens/kudos/` implementation: hero section, send-kudo button, highlight carousel with filters, interactive spotlight word-cloud, all-kudos stats, secret-box, recipients list, and kudos feed.
+- **Kudos bottom tab** — Kudos tab now renders the real `KudosScreen` (previously `PlaceholderScreen`).
+- **KudosProfile route** — new `AppStack` destination for individual kudo-sender profiles.
+- **Supabase schema** — 9 new tables (`sunners`, `departments`, `hashtags`, `kudos`, `kudo_hashtags`, `kudo_hearts`, `gift_recipients`, `secret_boxes`, `app_config`) with RLS; `toggle_heart` RPC; migrations `0003_kudos_schema.sql` + `0004_kudos_seed.sql`.
+- **Data layer** — `src/data/kudos-*` queries/types and `use-*` hooks (kudos feed, hashtags, hearts, recipients, stats, secret box, spotlight).
+- **Logic layer** — `src/features/kudos/` modules: copy-link, toast, filter state.
+- **ToastProvider** — added to `App.tsx` provider tree for in-app toast notifications.
+- **New native dep** — `@react-native-clipboard/clipboard`; requires `pod install` after `npm install` / `yarn`.
+- **i18n** — `kudos.*` keys added to VN and EN translations.
+
+---
+
 ## [0.2.0] — 2026-06-22
 
 ### Added

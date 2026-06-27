@@ -2,6 +2,15 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.7.4] — 2026-06-27
+
+### Added
+
+- **Signature 2025 - Creator award** — migration `0012_signature_creator_award.sql` adds a nullable `prizes jsonb` column to the `awards` table and seeds the new "Signature 2025 - Creator" award (sort 5) with two prize tiers: individual 5.000.000 VNĐ and team 8.000.000 VNĐ. This is the first award with multiple prize tiers; all other awards continue to use the scalar `prize_value` column. The award-category dropdown on the Award Detail screen now has 5 entries.
+- **Multi-prize data model** — `Award` type gains `AwardPrize { value, note }` interface and a `prizes: AwardPrize[]` field; `fetchAwards()` selects the new column; `AwardInfoBlock` renders prize tiers in priority order: `prizes[]` → `prize_value` → placeholder.
+
+---
+
 ## [0.7.3] — 2026-06-27
 
 ### Changed

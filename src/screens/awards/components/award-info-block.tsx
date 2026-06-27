@@ -20,6 +20,15 @@ export function AwardInfoBlock({ award }: AwardInfoBlockProps): React.JSX.Elemen
   const { t } = useTranslation();
   const tbd = t('award.detail.value_tbd');
 
+  // Prize rows: prefer multi-tier `prizes`; else the single `prize_value` with
+  // the default note; else empty (placeholder shown).
+  const prizeRows =
+    award.prizes && award.prizes.length > 0
+      ? award.prizes
+      : award.prize_value
+        ? [{ value: award.prize_value, note: t('award.detail.prize_note') }]
+        : [];
+
   return (
     <View style={styles.container} testID="award-info-block">
       {/* Badge graphic — 240 gold-glow */}
@@ -60,28 +69,39 @@ export function AwardInfoBlock({ award }: AwardInfoBlockProps): React.JSX.Elemen
         </Text>
       </View>
 
-      <View style={styles.divider} />
-
-      {/* Prize value */}
-      <View style={styles.section}>
-        <View style={styles.labelRow}>
-          <Text style={styles.labelGlyph}>⚑</Text>
-          <Text style={styles.label}>{t('award.detail.prize_label')}</Text>
-        </View>
-        <Text style={styles.valueRow}>
-          {award.prize_value ? (
-            <>
-              <Text style={styles.valueBigGold}>{award.prize_value}</Text>
-              <Text style={styles.valueNote}>
-                {'  '}
-                {t('award.detail.prize_note')}
+      {/* Prize value(s) — one section per tier (individual / team / …) */}
+      {prizeRows.length > 0 ? (
+        prizeRows.map((prize, index) => (
+          <React.Fragment key={`${prize.value}-${index}`}>
+            <View style={styles.divider} />
+            <View style={styles.section}>
+              <View style={styles.labelRow}>
+                <Text style={styles.labelGlyph}>⚑</Text>
+                <Text style={styles.label}>{t('award.detail.prize_label')}</Text>
+              </View>
+              <Text style={styles.valueRow}>
+                <Text style={styles.valueBigGold}>{prize.value}</Text>
+                {prize.note ? (
+                  <Text style={styles.valueNote}>{'  '}{prize.note}</Text>
+                ) : null}
               </Text>
-            </>
-          ) : (
-            <Text style={styles.valueNote}>{tbd}</Text>
-          )}
-        </Text>
-      </View>
+            </View>
+          </React.Fragment>
+        ))
+      ) : (
+        <>
+          <View style={styles.divider} />
+          <View style={styles.section}>
+            <View style={styles.labelRow}>
+              <Text style={styles.labelGlyph}>⚑</Text>
+              <Text style={styles.label}>{t('award.detail.prize_label')}</Text>
+            </View>
+            <Text style={styles.valueRow}>
+              <Text style={styles.valueNote}>{tbd}</Text>
+            </Text>
+          </View>
+        </>
+      )}
     </View>
   );
 }

@@ -3,6 +3,14 @@
  * Keep in sync with supabase/migrations/0001_home_schema.sql.
  */
 
+/** One prize tier for an award (e.g. individual vs team) — used by `Award.prizes`. */
+export interface AwardPrize {
+  /** Pre-formatted money string (e.g. "5.000.000 VNĐ"). */
+  value: string;
+  /** Note shown beside the value (e.g. "cho giải cá nhân"). */
+  note: string;
+}
+
 export interface Award {
   id: string;
   name: string;
@@ -13,8 +21,12 @@ export interface Award {
   quantity: number | null;
   /** Unit for the quantity (e.g. "Cá nhân"). Null until provided. */
   quantity_unit: string | null;
-  /** Pre-formatted prize money string (e.g. "7.000.000 VNĐ"). Null until provided. */
+  /** Single pre-formatted prize string (e.g. "7.000.000 VNĐ"). Null when the
+   *  award uses multi-tier `prizes` instead, or until provided. */
   prize_value: string | null;
+  /** Multi-tier prizes (e.g. individual + team). Null for single-prize awards;
+   *  when present it takes precedence over `prize_value`. */
+  prizes: AwardPrize[] | null;
   sort_order: number;
   created_at: string;
 }

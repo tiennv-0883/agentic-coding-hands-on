@@ -47,7 +47,9 @@ export function AwardInfoBlock({ award }: AwardInfoBlockProps): React.JSX.Elemen
         <Text style={styles.valueRow}>
           {award.quantity != null ? (
             <>
-              <Text style={styles.valueBig}>{award.quantity}</Text>
+              <Text style={styles.valueBig}>
+                {String(award.quantity).padStart(2, '0')}
+              </Text>
               {award.quantity_unit ? (
                 <Text style={styles.valueNote}> {award.quantity_unit}</Text>
               ) : null}

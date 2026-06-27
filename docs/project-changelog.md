@@ -2,6 +2,15 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.7.1] — 2026-06-27
+
+### Changed
+
+- **Top Project award data populated** — migration `0009_top_project_award.sql` seeds Top Project with `quantity = 2`, `quantity_unit = 'Tập thể'`, `prize_value = '15.000.000 VNĐ'`, and a full description. No schema change (columns added in `0008`).
+- **Quantity display zero-padded** — `AwardDetailScreen` now renders quantity as two digits (e.g. `02/10`) for visual consistency.
+
+---
+
 ## [0.7.0] — 2026-06-27
 
 ### Added

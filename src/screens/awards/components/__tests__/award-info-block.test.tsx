@@ -72,6 +72,18 @@ describe('AwardInfoBlock', () => {
     created_at: '2024-01-01T00:00:00Z',
   };
 
+  const awardSingleDigitQuantity: Award = {
+    id: '4',
+    name: 'Single Digit Award',
+    image_key: 'single_digit',
+    description: 'Tests zero-padding',
+    quantity: 2,
+    quantity_unit: 'Cá nhân',
+    prize_value: '3.000.000 VNĐ',
+    sort_order: 4,
+    created_at: '2024-01-01T00:00:00Z',
+  };
+
   describe('with full data', () => {
     it('renders quantity and prize sections', async () => {
       const { getByText, getByTestId } = await render(
@@ -127,6 +139,37 @@ describe('AwardInfoBlock', () => {
 
       const { getByText } = await render(<AwardInfoBlock award={award} />);
       expect(getByText('10')).toBeTruthy();
+    });
+  });
+
+  describe('quantity zero-padding (padStart)', () => {
+    it('renders single-digit quantity with leading zero', async () => {
+      const { getByText } = await render(
+        <AwardInfoBlock award={awardSingleDigitQuantity} />,
+      );
+
+      // quantity 2 should be padded to "02"
+      expect(getByText('02')).toBeTruthy();
+      // Make sure the un-padded "2" is NOT present in quantity value
+      expect(() => getByText('2')).toThrow();
+    });
+
+    it('renders two-digit quantity without padding change', async () => {
+      const { getByText } = await render(
+        <AwardInfoBlock award={awardWithFullData} />,
+      );
+
+      // quantity 10 should remain "10" (no change needed)
+      expect(getByText('10')).toBeTruthy();
+    });
+
+    it('still renders TBD placeholder for null quantity', async () => {
+      const { getAllByText } = await render(
+        <AwardInfoBlock award={awardWithNullValues} />,
+      );
+
+      const tbdElements = getAllByText('Đang cập nhật');
+      expect(tbdElements.length).toBeGreaterThanOrEqual(2);
     });
   });
 

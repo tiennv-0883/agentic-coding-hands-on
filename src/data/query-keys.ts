@@ -1,4 +1,5 @@
 import type { FeatureFlagKey } from './types';
+import type { KudosFilter } from './kudos-types';
 
 /**
  * Stable react-query key factory.
@@ -8,4 +9,19 @@ export const queryKeys = {
   awards: () => ['awards'] as const,
   featureFlag: (key: FeatureFlagKey) => ['featureFlag', key] as const,
   unreadCount: () => ['unreadCount'] as const,
+
+  // ── kudos ──────────────────────────────────────────────────────────────────
+  /** Top-5 highlight carousel; filter params included for cache correctness. */
+  highlightKudos: (filter?: KudosFilter) => ['highlightKudos', filter ?? {}] as const,
+  /** Paginated all-kudos feed; filter + page included. */
+  allKudos: (filter?: KudosFilter, page?: number) =>
+    ['allKudos', filter ?? {}, page ?? 0] as const,
+  hashtags: () => ['hashtags'] as const,
+  departments: () => ['departments'] as const,
+  personalStats: () => ['personalStats'] as const,
+  giftRecipients: () => ['giftRecipients'] as const,
+  spotlight: () => ['spotlight'] as const,
+  appConfig: () => ['appConfig'] as const,
+  /** Paginated sunner search (Search screen); trimmed query included. */
+  sunnerSearchPaged: (query: string) => ['sunnerSearchPaged', query] as const,
 } as const;

@@ -2,6 +2,14 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.7.2] — 2026-06-27
+
+### Changed
+
+- **Top Project Leader award data populated** — migration `0010_top_project_leader_award.sql` seeds Top Project Leader with `quantity = 3`, `quantity_unit = 'Cá nhân'`, `prize_value = '7.000.000 VNĐ'`, and a full description. No schema change. All three SAA awards (Top Talent, Top Project, Top Project Leader) now have complete detail data.
+
+---
+
 ## [0.7.1] — 2026-06-27
 
 ### Changed

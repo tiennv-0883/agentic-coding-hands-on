@@ -11,20 +11,29 @@ import {
   useSearchSunnersPaged,
   type SearchSunnerItem,
 } from '../../../data/use-search-sunners-paged';
+import {
+  useRecentSearches,
+  useRecordRecentSearch,
+  useRemoveRecentSearch,
+} from '../../../data/use-recent-searches';
 
 const DEBOUNCE_MS = 300;
 
 export interface UseSearchScreenResult {
   query: string;
   setQuery: (text: string) => void;
+  /** True once the user has typed a (trimmed) query → show results, not Recent. */
+  hasQuery: boolean;
   results: SearchSunnerItem[];
   isLoading: boolean;
   isFetchingNextPage: boolean;
   isEmpty: boolean;
   isError: boolean;
+  recent: SearchSunnerItem[];
   onEndReached: () => void;
   onBack: () => void;
   onOpenProfile: (sunnerId: string) => void;
+  onRemoveRecent: (sunnerId: string) => void;
 }
 
 export function useSearchScreen(): UseSearchScreenResult {
@@ -48,6 +57,11 @@ export function useSearchScreen(): UseSearchScreenResult {
     isError,
   } = useSearchSunnersPaged(debouncedQuery);
 
+  // Recent searches — shown in the default (empty-query) state
+  const { recent } = useRecentSearches();
+  const recordRecent = useRecordRecentSearch();
+  const removeRecent = useRemoveRecentSearch();
+
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
@@ -60,21 +74,32 @@ export function useSearchScreen(): UseSearchScreenResult {
 
   const onOpenProfile = useCallback(
     (sunnerId: string) => {
+      recordRecent(sunnerId);
       navigation.navigate('KudosProfile', { sunnerId });
     },
-    [navigation],
+    [navigation, recordRecent],
+  );
+
+  const onRemoveRecent = useCallback(
+    (sunnerId: string) => {
+      removeRecent(sunnerId);
+    },
+    [removeRecent],
   );
 
   return {
     query,
     setQuery,
+    hasQuery: query.trim().length > 0,
     results,
     isLoading,
     isFetchingNextPage,
     isEmpty,
     isError,
+    recent,
     onEndReached,
     onBack,
     onOpenProfile,
+    onRemoveRecent,
   };
 }

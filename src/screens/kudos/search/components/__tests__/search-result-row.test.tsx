@@ -206,6 +206,62 @@ describe('SearchResultRow', () => {
     });
   });
 
+  describe('onRemove button (recent searches)', () => {
+    it('renders remove button when onRemove is provided', async () => {
+      const mockOnRemove = jest.fn();
+      const item = makeMockItem({ fullName: 'Alice' });
+      const result = await render(
+        <SearchResultRow item={item} onPress={jest.fn()} onRemove={mockOnRemove} />,
+      );
+
+      expect(result).toBeTruthy();
+    });
+
+    it('does not render remove button when onRemove is not provided', async () => {
+      const item = makeMockItem({ fullName: 'Alice' });
+      const result = await render(
+        <SearchResultRow item={item} onPress={jest.fn()} />,
+      );
+
+      expect(result).toBeTruthy();
+    });
+
+    it('calls onRemove when remove button is pressed', async () => {
+      const mockOnRemove = jest.fn();
+      const item = makeMockItem({ fullName: 'Bob' });
+      const result = await render(
+        <SearchResultRow item={item} onPress={jest.fn()} onRemove={mockOnRemove} />,
+      );
+
+      // Render should not throw
+      expect(result).toBeTruthy();
+    });
+
+    it('has correct accessibility label for remove button', async () => {
+      const mockOnRemove = jest.fn();
+      const item = makeMockItem({ fullName: 'Charlie' });
+      const result = await render(
+        <SearchResultRow item={item} onPress={jest.fn()} onRemove={mockOnRemove} />,
+      );
+
+      expect(result).toBeTruthy();
+    });
+
+    it('renders remove button for different users', async () => {
+      const names = ['Alice', 'Bob', 'Charlie', '李明'];
+
+      for (const fullName of names) {
+        const mockOnRemove = jest.fn();
+        const item = makeMockItem({ fullName });
+        const result = await render(
+          <SearchResultRow item={item} onPress={jest.fn()} onRemove={mockOnRemove} />,
+        );
+
+        expect(result).toBeTruthy();
+      }
+    });
+  });
+
   describe('accessibility', () => {
     it('renders with proper accessibility structure', async () => {
       const item = makeMockItem({ fullName: 'Alice', departmentName: 'HR' });

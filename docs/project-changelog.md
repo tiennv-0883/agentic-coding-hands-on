@@ -2,6 +2,17 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.6.0] — 2026-06-27
+
+### Added
+
+- **Recent searches on Search screen** — Search screen now shows a default (inactive) state listing the current user's last 5 sunner searches (`SearchRecentSection`). Tapping a recent sunner records/bumps the entry and navigates to `KudosProfile`; tapping X removes it optimistically; "View all" expands up to 5. Active search (query typed) hides the recent section.
+- **`recent_searches` table** — Supabase table `(user_id → auth.users, sunner_id → sunners, searched_at, UNIQUE(user_id, sunner_id))` with own-row RLS (SELECT/INSERT/UPDATE/DELETE where `user_id = auth.uid()`). Migration: `0007_recent_searches.sql`.
+- **Data layer** — `src/data/recent-searches.ts` (Supabase queries) and `src/data/use-recent-searches.ts` hook (`useRecentSearches`, `useRecordRecentSearch`, `useRemoveRecentSearch`); `recentSearches` key added to `query-keys.ts`.
+- **i18n** — `kudos.search.recent` and `kudos.search.view_all` keys added to VN and EN translations.
+
+---
+
 ## [0.5.0] — 2026-06-27
 
 ### Added

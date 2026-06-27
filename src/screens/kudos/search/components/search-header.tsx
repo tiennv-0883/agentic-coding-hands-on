@@ -10,12 +10,15 @@ interface SearchHeaderProps {
   onChangeText: (text: string) => void;
   onBack: () => void;
   placeholder: string;
+  /** Whether the input grabs focus on mount. Default false — the Search Sunner
+   *  screen opens in an inactive state (node 6891:21272 spec). */
+  autoFocus?: boolean;
 }
 
 /**
- * Top navigation for the Search screen — node 6891:22123.
- * Back chevron (left) + active search input. The input autofocuses so the
- * keyboard shows immediately on screen entry (TC_SEARCH_FUN_014).
+ * Top navigation for the Search screen — node 6891:22123 / 6891:21277.
+ * Back chevron (left) + search input. The input is inactive on entry per the
+ * default-state design; the keyboard appears when the user taps the field.
  * Floats over the dark keyvisual background using the safe-area top inset.
  */
 export function SearchHeader({
@@ -23,6 +26,7 @@ export function SearchHeader({
   onChangeText,
   onBack,
   placeholder,
+  autoFocus = false,
 }: SearchHeaderProps): React.JSX.Element {
   const insets = useSafeAreaInsets();
 
@@ -43,7 +47,7 @@ export function SearchHeader({
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor="#8A949B"
-        autoFocus
+        autoFocus={autoFocus}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"

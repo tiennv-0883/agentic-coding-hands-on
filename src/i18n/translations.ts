@@ -106,6 +106,8 @@ export const translations: Record<Language, Translations> = {
     'kudos.search.placeholder': 'Tìm kiếm sunner',
     'kudos.search.empty': 'Không tìm thấy kết quả nào phù hợp',
     'kudos.search.error': 'Đã xảy ra lỗi. Vui lòng thử lại.',
+    'kudos.search.recent': 'Recent',
+    'kudos.search.view_all': 'View all',
   },
   EN: {
     'login.description': 'Start your journey with SAA 2025.\nLog in to explore!',
@@ -205,5 +207,7 @@ export const translations: Record<Language, Translations> = {
     'kudos.search.placeholder': 'Search sunner',
     'kudos.search.empty': 'No matching results found',
     'kudos.search.error': 'Something went wrong. Please try again.',
+    'kudos.search.recent': 'Recent',
+    'kudos.search.view_all': 'View all',
   },
 };

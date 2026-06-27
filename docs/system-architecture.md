@@ -140,10 +140,11 @@ Apply instructions: `supabase/README.md`.
 | `gift_recipients` | `id`, `kudo_id` → `kudos`, `recipient_id` → `sunners` | `authenticated` SELECT all rows |
 | `secret_boxes` | `id`, `sender_id` → `sunners`, `recipient_id` → `sunners`, `message`, `opened_at`, `created_at` | `authenticated` SELECT where sender or recipient |
 | `app_config` | `key` (PK), `value` | `authenticated` SELECT all rows |
+| `recent_searches` | `user_id` → `auth.users`, `sunner_id` → `sunners`, `searched_at`, UNIQUE(`user_id`, `sunner_id`) | own-row: SELECT/INSERT/UPDATE/DELETE where `user_id = auth.uid()` |
 
 **RPC:** `toggle_heart(kudo_id uuid)` — inserts or deletes the calling user's heart on a kudo (upsert/delete pattern); returns the new heart count.
 
-Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`.
+Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`.
 
 ### Storage
 
@@ -174,6 +175,8 @@ src/data/
 ├── use-kudos-spotlight.ts    — useKudosSpotlight() → spotlight word-cloud data
 ├── use-search-sunners.ts     — useSearchSunners(query) → debounced sunner search for recipient picker
 ├── use-search-sunners-paged.ts — useSearchSunnersPaged(query) → infinite-scroll sunner search (10/page) for Search screen
+├── recent-searches.ts        — fetchRecentSearches(), upsertRecentSearch(), deleteRecentSearch() Supabase calls
+├── use-recent-searches.ts    — useRecentSearches(), useRecordRecentSearch(), useRemoveRecentSearch() hooks (backed by recent_searches table)
 ├── use-create-kudo.ts        — useCreateKudo() → mutation: upload images → insert kudo + hashtags
 ├── write-kudo-validation.ts  — form validation rules for the compose screen
 ├── markdown-format.ts        — markdown utility helpers

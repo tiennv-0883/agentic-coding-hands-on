@@ -24,4 +24,6 @@ export const queryKeys = {
   appConfig: () => ['appConfig'] as const,
   /** Paginated sunner search (Search screen); trimmed query included. */
   sunnerSearchPaged: (query: string) => ['sunnerSearchPaged', query] as const,
+  /** Current user's recent sunner searches (Search screen default state). */
+  recentSearches: () => ['recentSearches'] as const,
 } as const;

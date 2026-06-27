@@ -103,6 +103,8 @@ export interface Translations {
   'kudos.search.placeholder': string;
   'kudos.search.empty': string;
   'kudos.search.error': string;
+  'kudos.search.recent': string;
+  'kudos.search.view_all': string;
 }
 
 export type TranslationKey = keyof Translations;

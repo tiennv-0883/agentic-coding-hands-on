@@ -1,5 +1,5 @@
 import React, { useCallback, useRef } from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface HomeFabProps {
   onPenPress: () => void;
@@ -44,12 +44,13 @@ export function HomeFab({
         hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}>
         <Image
           source={require('../../../assets/home/MM_MEDIA_Pen.png')}
-          style={styles.fabIcon}
+          style={styles.penIcon}
           resizeMode="contain"
         />
       </TouchableOpacity>
 
-      <View style={styles.divider} />
+      {/* "/" separator — node I6885:9058;75:2165 (Montserrat 24/400, #00101A) */}
+      <Text style={styles.separator}>/</Text>
 
       <TouchableOpacity
         style={styles.fabButton}
@@ -57,9 +58,10 @@ export function HomeFab({
         accessibilityRole="button"
         accessibilityLabel="Kudos Feed"
         hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}>
+        {/* Sun* "S" — node I6885:9058;75:2166: keep original red (no tint) */}
         <Image
           source={require('../../../assets/home/kudos-fab-logo.png')}
-          style={styles.fabIcon}
+          style={styles.kudosIcon}
           resizeMode="contain"
         />
       </TouchableOpacity>
@@ -71,10 +73,11 @@ const styles = StyleSheet.create({
   // Node 6885:9058: inline-flex, box-shadow '0 4px 4px 0 rgba(0,0,0,0.25), 0 0 6px 0 #FAE287'
   // Node I6885:9058;75:2162 button: width 89, height 48, padding 8, borderRadius 100px, gap 8
   // backgroundColor rgba(255,234,158,1) = cream gold
-  // Position: x266..355 y1790..1838 → right: 20, bottom ~above nav
+  // Position: FAB y1790..1838, nav top y1870 → gap = 1870-1838 = 32px above tab bar.
+  // right: frameW 375 - endX 355 = 20.
   fab: {
     position: 'absolute',
-    bottom: 80,
+    bottom: 32,
     right: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -94,16 +97,24 @@ const styles = StyleSheet.create({
   fabButton: {
     padding: 0,
   },
-  // Icons: 24x24, tint dark to contrast against gold bg
-  fabIcon: {
+  // Pencil icon — node I6885:9058;75:2164: 24x24, dark navy (asset already dark; tint guards consistency)
+  penIcon: {
     width: 24,
     height: 24,
     tintColor: '#00101A',
   },
-  // Divider: vertical separator between pen and kudos icon (from node I6885:9058;75:2165 9px wide separator char)
-  divider: {
-    width: 1,
-    height: 32,
-    backgroundColor: 'rgba(0,16,26,0.35)',
+  // Sun* "S" icon — node I6885:9058;75:2166: 24x24, keeps its original red (no tint)
+  kudosIcon: {
+    width: 24,
+    height: 24,
+  },
+  // "/" separator glyph — node I6885:9058;75:2165: Montserrat 24/400, dark #00101A
+  separator: {
+    fontFamily: 'Montserrat',
+    fontWeight: '400',
+    fontSize: 24,
+    lineHeight: 32,
+    color: '#00101A',
+    textAlign: 'center',
   },
 });

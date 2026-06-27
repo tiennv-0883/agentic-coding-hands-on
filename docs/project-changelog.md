@@ -2,6 +2,14 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.7.3] — 2026-06-27
+
+### Changed
+
+- **Best Manager award data populated** — migration `0011_best_manager_award.sql` seeds Best Manager with `quantity = 1`, `quantity_unit = 'Cá nhân'`, `prize_value = '10.000.000 VNĐ'`, `sort_order = 4`, and a full description. No schema change. All four SAA awards (Top Talent, Top Project, Top Project Leader, Best Manager) now have complete detail data; the award-category dropdown on the Award Detail screen has 4 entries.
+
+---
+
 ## [0.7.2] — 2026-06-27
 
 ### Changed

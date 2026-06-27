@@ -2,6 +2,19 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.7.0] — 2026-06-27
+
+### Added
+
+- **Award Detail screen** — `src/screens/awards/award-detail-screen.tsx` is now fully implemented (was `PlaceholderScreen`). Sections: header with award-category dropdown, KV Kudos banner, highlight header, award info block (badge / name / description / quantity / prize value), and Sun*Kudos promo. Serves both the Awards bottom tab (defaults to first award) and the pushed `AwardDetail` route (preselected `awardId`).
+- **Awards tab wired** — `MainTabs` Awards tab now renders `AwardDetailScreen` (previously `PlaceholderScreen`).
+- **AwardDetail route wired** — `AppStack` `AwardDetail` destination now renders `AwardDetailScreen` (previously `PlaceholderScreen`).
+- **`awards` table extended** — migration `0008_awards_detail_fields.sql` adds `quantity int`, `quantity_unit text`, `prize_value text`; Top Talent seeded with `quantity = 10`, `quantity_unit = 'Cá nhân'`, `prize_value = '7.000.000 VNĐ'`. Other awards default to `NULL` (UI shows placeholder).
+- **Data layer** — `Award` type in `src/data/types.ts` gains `quantity`, `quantity_unit`, `prize_value` fields; `fetchAwards()` in `src/data/queries.ts` selects the three new columns; `src/data/use-award-detail.ts` hook drives the screen.
+- **i18n** — `award.detail.*` keys (section label/title, quantity label, prize label/note, TBD placeholder, error, retry) added to VN and EN translations.
+
+---
+
 ## [0.6.0] — 2026-06-27
 
 ### Added

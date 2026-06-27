@@ -5,6 +5,7 @@ import { AccessDeniedScreen } from '../screens/access-denied/access-denied-scree
 import { PlaceholderScreen } from '../screens/placeholder/placeholder-screen';
 import { WriteKudoScreen } from '../screens/kudos/write-kudo/write-kudo-screen';
 import { SearchScreen } from '../screens/kudos/search';
+import { AwardDetailScreen } from '../screens/awards';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -22,9 +23,7 @@ export function AppStack(): React.JSX.Element {
       <Stack.Screen name="Notifications">
         {() => <PlaceholderScreen title="Notifications" />}
       </Stack.Screen>
-      <Stack.Screen name="AwardDetail">
-        {() => <PlaceholderScreen title="Award Detail" />}
-      </Stack.Screen>
+      <Stack.Screen name="AwardDetail" component={AwardDetailScreen} />
       <Stack.Screen name="AwardsOverview">
         {() => <PlaceholderScreen title="Awards Overview" />}
       </Stack.Screen>

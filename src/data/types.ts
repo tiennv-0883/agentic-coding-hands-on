@@ -9,6 +9,12 @@ export interface Award {
   /** Maps to a locally bundled RN asset key (e.g. 'top_talent'). Null until assets are hosted. */
   image_key: string | null;
   description: string | null;
+  /** Number of prizes for this award (e.g. 10). Null until provided. */
+  quantity: number | null;
+  /** Unit for the quantity (e.g. "Cá nhân"). Null until provided. */
+  quantity_unit: string | null;
+  /** Pre-formatted prize money string (e.g. "7.000.000 VNĐ"). Null until provided. */
+  prize_value: string | null;
   sort_order: number;
   created_at: string;
 }

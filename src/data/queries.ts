@@ -9,7 +9,9 @@ import type { Award, FeatureFlagKey } from './types';
 export async function fetchAwards(): Promise<Award[]> {
   const { data, error } = await supabase
     .from('awards')
-    .select('id, name, image_key, description, sort_order, created_at')
+    .select(
+      'id, name, image_key, description, quantity, quantity_unit, prize_value, sort_order, created_at',
+    )
     .order('sort_order', { ascending: true });
 
   if (error) {

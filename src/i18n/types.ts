@@ -105,6 +105,14 @@ export interface Translations {
   'kudos.search.error': string;
   'kudos.search.recent': string;
   'kudos.search.view_all': string;
+  'award.detail.section_label': string;
+  'award.detail.section_title': string;
+  'award.detail.quantity_label': string;
+  'award.detail.prize_label': string;
+  'award.detail.prize_note': string;
+  'award.detail.value_tbd': string;
+  'award.detail.error': string;
+  'award.detail.retry': string;
 }
 
 export type TranslationKey = keyof Translations;

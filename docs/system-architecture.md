@@ -60,13 +60,13 @@ Stack swap is reactive: `onAuthStateChange` → `setSession` → navigator re-re
 AppStack (NativeStack)
 └── MainTabs (BottomTabs — initial screen)
     ├── Home       → HomeScreen           label "SAA 2025"
-    ├── Awards     → PlaceholderScreen    label "Awards"
+    ├── Awards     → AwardDetailScreen     label "Awards"   (defaults to first award)
     ├── Kudos      → KudosScreen          label "Kudos"
     └── Profile    → PlaceholderScreen    label "Profile"
 ├── KudosProfile    → KudosProfileScreen  (stack destination, over tab bar)
 ├── Search          → SearchScreen         (stack destination, over tab bar — sunner search)
 ├── Notifications   → PlaceholderScreen
-├── AwardDetail     → PlaceholderScreen
+├── AwardDetail     → AwardDetailScreen    (stack destination, over tab bar — preselected awardId)
 ├── AwardsOverview  → PlaceholderScreen
 ├── KudosOverview   → PlaceholderScreen
 ├── KudosDetail     → PlaceholderScreen
@@ -116,7 +116,7 @@ All tables live in the `public` schema with RLS enforced.
 
 | Table | Key columns | RLS policy |
 | --- | --- | --- |
-| `awards` | `id`, `name`, `image_key`, `description`, `sort_order`, `created_at` | `authenticated` SELECT all rows |
+| `awards` | `id`, `name`, `image_key`, `description`, `quantity`, `quantity_unit`, `prize_value`, `sort_order`, `created_at` | `authenticated` SELECT all rows |
 | `feature_flags` | `key` (PK), `enabled` | `authenticated` SELECT all rows |
 | `notifications` | `id`, `user_id` → `auth.users`, `title`, `body`, `read_at`, `created_at` | `authenticated` SELECT where `user_id = auth.uid()` |
 
@@ -124,7 +124,7 @@ All tables live in the `public` schema with RLS enforced.
 
 `awards.image_key` references a locally bundled RN asset (e.g. `top_talent` → `src/assets/home/top_talent.png`). The mapping is resolved in the data layer at runtime.
 
-Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`.
+Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`, `0008_awards_detail_fields.sql`.
 Apply instructions: `supabase/README.md`.
 
 ### Kudos tables
@@ -158,12 +158,13 @@ Migration files: `supabase/migrations/0005_kudos_storage.sql` (bucket + RLS), `0
 
 ```text
 src/data/
-├── types.ts                  — Award, Notification, FeatureFlag row types
+├── types.ts                  — Award (+ quantity/quantity_unit/prize_value), Notification, FeatureFlag row types
 ├── kudos-types.ts            — Sunner, Department, Hashtag, Kudo, KudoHeart, etc. row types
 ├── queries.ts                — fetchAwards(), fetchFeatureFlagEnabled(), fetchUnreadNotificationCount()
 ├── kudos-queries.ts          — fetchKudosFeed(), fetchHashtags(), fetchKudosStats(), etc.
 ├── query-keys.ts             — stable react-query key factory
 ├── use-awards.ts             — useAwards() → { awards, isLoading, isError, isEmpty, refetch }
+├── use-award-detail.ts       — useAwardDetail(awardId?) → selected award for AwardDetailScreen
 ├── use-kudos-flag.ts         — useKudosFlag() → { isKudosEnabled, isLoading, isError }
 ├── use-unread-count.ts       — useUnreadCount() → { unreadCount, hasUnread, isLoading, isError, refetch }
 ├── use-kudos-feed.ts         — useKudosFeed() → paginated kudos list

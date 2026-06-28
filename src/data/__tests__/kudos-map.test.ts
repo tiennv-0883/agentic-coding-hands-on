@@ -9,6 +9,7 @@ function makeSunner(overrides: Partial<RawKudoRow['sender']> = {}) {
     role_code: 'CECV10',
     avatar_url: 'https://example.com/a.png',
     kudos_received_count: 0,
+    unique_sender_count: 0,
     department_id: 'd1',
     ...(overrides as object),
   };
@@ -57,12 +58,16 @@ describe('mapKudoToView — receiver star tier', () => {
     expect(view.receiver.starTier).toBe(expected);
   });
 
-  it('badge: ≥50 Legend Hero, ≥20 Rising Hero, else none', () => {
-    const legend = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', kudos_received_count: 50 }) }), null, new Set());
-    const rising = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', kudos_received_count: 20 }) }), null, new Set());
-    const none = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', kudos_received_count: 5 }) }), null, new Set());
+  it('badge: >20 Legend Hero, ≥10 Super Hero, ≥5 Rising Hero, ≥1 New Hero, else none', () => {
+    const legend = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', unique_sender_count: 21 }) }), null, new Set());
+    const super_ = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', unique_sender_count: 10 }) }), null, new Set());
+    const rising = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', unique_sender_count: 5 }) }), null, new Set());
+    const newHero = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', unique_sender_count: 1 }) }), null, new Set());
+    const none = mapKudoToView(makeRow({ receiver: makeSunner({ id: 'r1', unique_sender_count: 0 }) }), null, new Set());
     expect(legend.receiver.badge).toBe('Legend Hero');
+    expect(super_.receiver.badge).toBe('Super Hero');
     expect(rising.receiver.badge).toBe('Rising Hero');
+    expect(newHero.receiver.badge).toBe('New Hero');
     expect(none.receiver.badge).toBeUndefined();
   });
 });

@@ -128,7 +128,45 @@ export interface Translations {
   'secret_box.opening': string;
   'secret_box.reward_congrats': string;
   'secret_box.open_another': string;
+  'secret_box.all_collected': string;
   'secret_box.error': string;
+  // Community rules (Thể lệ) screen
+  'community_rules.header': string;
+  'community_rules.intro_subtitle': string;
+  'community_rules.intro_desc': string;
+  'community_rules.tier_new_threshold': string;
+  'community_rules.tier_new_desc': string;
+  'community_rules.tier_rising_threshold': string;
+  'community_rules.tier_rising_desc': string;
+  'community_rules.tier_super_threshold': string;
+  'community_rules.tier_super_desc': string;
+  'community_rules.tier_legend_threshold': string;
+  'community_rules.tier_legend_desc': string;
+  'community_rules.reward_title': string;
+  'community_rules.reward_desc': string;
+  'community_rules.reward_footer': string;
+  'community_rules.national_title': string;
+  'community_rules.national_desc': string;
+  'community_rules.close': string;
+  'community_rules.write_kudo': string;
+  // Notifications screen
+  'notifications.header': string;
+  'notifications.mark_all_read': string;
+  'notifications.empty': string;
+  'notifications.error': string;
+  'notifications.community_standards_link': string;
+  'notifications.type.kudos_received': string;
+  'notifications.type.heart_received': string;
+  'notifications.type.secret_box': string;
+  'notifications.type.level_up': string;
+  'notifications.type.content_hidden': string;
+  'notifications.type.badge_collected': string;
+  'notifications.type.review_request': string;
+  'notifications.time.just_now': string;
+  'notifications.time.minutes_ago': string;
+  'notifications.time.hours_ago': string;
+  'notifications.time.days_ago': string;
+  'notifications.time.months_ago': string;
 }
 
 export type TranslationKey = keyof Translations;

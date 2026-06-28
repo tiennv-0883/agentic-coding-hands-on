@@ -8,6 +8,8 @@ import { SearchScreen } from '../screens/kudos/search';
 import { AwardDetailScreen } from '../screens/awards';
 import { OtherProfileScreen } from '../screens/profile';
 import { SecretBoxScreen } from '../screens/secret-box';
+import { CommunityRulesScreen } from '../screens/community-rules';
+import { NotificationsScreen } from '../screens/notifications';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -22,10 +24,9 @@ export function AppStack(): React.JSX.Element {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="MainTabs" component={MainTabs} />
       <Stack.Screen name="Search" component={SearchScreen} />
-      <Stack.Screen name="Notifications">
-        {() => <PlaceholderScreen title="Notifications" />}
-      </Stack.Screen>
+      <Stack.Screen name="Notifications" component={NotificationsScreen} />
       <Stack.Screen name="SecretBox" component={SecretBoxScreen} />
+      <Stack.Screen name="CommunityRules" component={CommunityRulesScreen} />
       <Stack.Screen name="AwardDetail" component={AwardDetailScreen} />
       <Stack.Screen name="AwardsOverview">
         {() => <PlaceholderScreen title="Awards Overview" />}

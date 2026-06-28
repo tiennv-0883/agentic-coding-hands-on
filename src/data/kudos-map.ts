@@ -15,9 +15,16 @@ function toStarTier(kudosReceivedCount: number): StarTier {
 
 // ─── badge label ──────────────────────────────────────────────────────────────
 
-export function toBadgeLabel(kudosReceivedCount: number): string | undefined {
-  if (kudosReceivedCount >= 50) return 'Legend Hero';
-  if (kudosReceivedCount >= 20) return 'Rising Hero';
+/**
+ * Hero badge tier from the number of UNIQUE senders (Thể lệ rules):
+ *   New 1-4 · Rising 5-9 · Super 10-20 · Legend >20.
+ * Returns undefined when the sunner has no senders yet.
+ */
+export function toBadgeLabel(uniqueSenderCount: number): string | undefined {
+  if (uniqueSenderCount > 20) return 'Legend Hero';
+  if (uniqueSenderCount >= 10) return 'Super Hero';
+  if (uniqueSenderCount >= 5) return 'Rising Hero';
+  if (uniqueSenderCount >= 1) return 'New Hero';
   return undefined;
 }
 
@@ -42,6 +49,8 @@ interface RawSunnerJoin {
   role_code: string | null;
   avatar_url: string | null;
   kudos_received_count: number;
+  /** Drives the Hero badge tier (unique senders); see toBadgeLabel. */
+  unique_sender_count: number;
   department_id: string | null;
 }
 
@@ -98,17 +107,17 @@ export function mapKudoToView(
       ? (row.anonymous_nickname ?? 'Ẩn danh')
       : (senderRow?.full_name ?? ''),
     roleCode: isAnonymous ? '' : (senderRow?.role_code ?? ''),
-    badge: isAnonymous ? undefined : toBadgeLabel(senderRow?.kudos_received_count ?? 0),
+    badge: isAnonymous ? undefined : toBadgeLabel(senderRow?.unique_sender_count ?? 0),
     avatarUrl: isAnonymous ? undefined : (senderRow?.avatar_url ?? undefined),
   };
 
-  const receiverCount = receiverRow?.kudos_received_count ?? 0;
+  const receiverReceived = receiverRow?.kudos_received_count ?? 0;
   const receiver: KudosViewReceiver = {
     name: receiverRow?.full_name ?? '',
     roleCode: receiverRow?.role_code ?? '',
-    badge: toBadgeLabel(receiverCount),
+    badge: toBadgeLabel(receiverRow?.unique_sender_count ?? 0),
     avatarUrl: receiverRow?.avatar_url ?? undefined,
-    starTier: toStarTier(receiverCount),
+    starTier: toStarTier(receiverReceived),
   };
 
   // Extract hashtag strings from the nested join.

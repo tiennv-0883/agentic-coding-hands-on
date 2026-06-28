@@ -65,13 +65,14 @@ AppStack (NativeStack)
     └── Profile    → ProfileScreen        label "Profile"
 ├── KudosProfile    → OtherProfileScreen   (stack destination — view another sunner's profile, received kudos, send-kudo CTA)
 ├── Search          → SearchScreen         (stack destination, over tab bar — sunner search)
-├── Notifications   → PlaceholderScreen
+├── Notifications   → NotificationsScreen  (real — lists user notifications, mark-all-read header action, per-type navigation on tap)
 ├── AwardDetail     → AwardDetailScreen    (stack destination, over tab bar — preselected awardId)
 ├── AwardsOverview  → PlaceholderScreen
 ├── KudosOverview   → PlaceholderScreen
 ├── KudosDetail     → PlaceholderScreen
 ├── WriteKudo       → WriteKudoScreen      (real — compose kudo form; accepts optional { recipientId, recipientName } to prefill recipient)
-├── SecretBox       → SecretBoxScreen      (real — opens oldest unopened box via open_secret_box() RPC, reveals reward)
+├── SecretBox       → SecretBoxScreen      (real — opens oldest unopened box via open_secret_box() RPC, reveals reward; all_collected toast when all 6 icons collected)
+├── CommunityRules  → CommunityRulesScreen (real — static Thể lệ content: badge tiers, Secret Box mechanic, National Kudos prize; actions: Đóng / Viết Kudos)
 ├── KudosFeed       → PlaceholderScreen
 └── AccessDenied    → AccessDeniedScreen
 ```
@@ -119,20 +120,20 @@ All tables live in the `public` schema with RLS enforced.
 | --- | --- | --- |
 | `awards` | `id`, `name`, `image_key`, `description`, `quantity`, `quantity_unit`, `prize_value`, `prizes jsonb`, `sort_order`, `created_at` | `authenticated` SELECT all rows |
 | `feature_flags` | `key` (PK), `enabled` | `authenticated` SELECT all rows |
-| `notifications` | `id`, `user_id` → `auth.users`, `title`, `body`, `read_at`, `created_at` | `authenticated` SELECT where `user_id = auth.uid()` |
+| `notifications` | `id`, `user_id` → `auth.users`, `title`, `body`, `read_at`, `created_at`, `type text` (CHECK: `kudos_received`\|`heart_received`\|`secret_box`\|`level_up`\|`content_hidden`\|`badge_collected`\|`review_request`), `target_id uuid`, `params jsonb` | `authenticated` SELECT where `user_id = auth.uid()`; UPDATE (`notif_update`) where `user_id = auth.uid()` |
 
 **Seeded values:** `awards` — "Top Talent" (sort 1, quantity 10, Cá nhân, 7.000.000 VNĐ), "Top Project" (sort 2, quantity 2, Tập thể, 15.000.000 VNĐ), "Top Project Leader" (sort 3, quantity 3, Cá nhân, 7.000.000 VNĐ), "Best Manager" (sort 4, quantity 1, Cá nhân, 10.000.000 VNĐ), "Signature 2025 - Creator" (sort 5, multi-prize: individual 5.000.000 VNĐ / team 8.000.000 VNĐ — stored in `prizes jsonb`, `prize_value` is NULL), "MVP (Most Valuable Person)" (sort 6, quantity 1, Cá nhân, 15.000.000 VNĐ — stored in `prizes jsonb`). All six awards have complete detail data; Signature and MVP use the `prizes jsonb` column while the first four use `prize_value`. `feature_flags` — `kudos = true`.
 
 `awards.image_key` references a locally bundled RN asset (e.g. `top_talent` → `src/assets/home/top_talent.png`). The mapping is resolved in the data layer at runtime.
 
-Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`, `0008_awards_detail_fields.sql`, `0009_top_project_award.sql`, `0010_top_project_leader_award.sql`, `0011_best_manager_award.sql`, `0012_signature_creator_award.sql`, `0013_mvp_award.sql`.
+Migration files: `supabase/migrations/0001_home_schema.sql`, `0002_home_seed.sql`, `0008_awards_detail_fields.sql`, `0009_top_project_award.sql`, `0010_top_project_leader_award.sql`, `0011_best_manager_award.sql`, `0012_signature_creator_award.sql`, `0013_mvp_award.sql`, `0018_notifications_type.sql` (adds `type`, `target_id`, `params` to `notifications`; `notif_update` UPDATE RLS; seeds 7 test notifications).
 Apply instructions: `supabase/README.md`.
 
 ### Kudos tables
 
 | Table | Key columns | RLS policy |
 | --- | --- | --- |
-| `sunners` | `id`, `user_id` → `auth.users`, `full_name`, `avatar_url`, `department_id`, `created_at` | `authenticated` SELECT all rows |
+| `sunners` | `id`, `user_id` → `auth.users`, `full_name`, `avatar_url`, `department_id`, `kudos_received_count`, `unique_sender_count`, `created_at` | `authenticated` SELECT all rows |
 | `departments` | `id`, `name`, `created_at` | `authenticated` SELECT all rows |
 | `hashtags` | `id`, `name`, `created_at` | `authenticated` SELECT all rows |
 | `kudos` | `id`, `sender_id` → `sunners`, `message`, `is_public`, `created_at` | `authenticated` SELECT (public or own rows) |
@@ -146,9 +147,9 @@ Apply instructions: `supabase/README.md`.
 **RPCs:**
 
 - `toggle_heart(kudo_id uuid)` — inserts or deletes the calling user's heart on a kudo (upsert/delete pattern); returns the new heart count.
-- `open_secret_box()` — `SECURITY DEFINER`; opens the calling user's oldest unopened box, assigns a random reward from a 6-name pool, sets `secret_boxes.reward` and `opened_at`, returns `jsonb { reward text, remaining int }`.
+- `open_secret_box()` — `SECURITY DEFINER`; opens the calling user's oldest unopened box, awards an icon the user does not yet own (no-duplicate), sets `secret_boxes.reward` and `opened_at`. Returns `jsonb { reward text | null, remaining int, all_collected bool }`. When `all_collected` is `true`, `reward` is `null` (all 6 icons already collected). Uses a per-user advisory lock to prevent concurrent opens.
 
-Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`, `0014_secret_box_open.sql`, `0015_secret_box_reward_pool.sql` (supersedes 0014's reward pool with SAA badge names).
+Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`, `0014_secret_box_open.sql`, `0015_secret_box_reward_pool.sql` (supersedes 0014's reward pool with SAA badge names), `0016_hero_badge_unique_senders.sql` (adds `unique_sender_count` to `sunners`; backfills from `kudos_received_count`), `0017_secret_box_no_duplicate.sql` (rewrites `open_secret_box()` with no-duplicate logic + per-user advisory lock; seeds 4 more test boxes).
 
 ### Storage
 
@@ -166,7 +167,7 @@ src/data/
 ├── kudos-types.ts            — Sunner, Department, Hashtag, Kudo, KudoHeart, etc. row types
 ├── queries.ts                — fetchAwards(), fetchFeatureFlagEnabled(), fetchUnreadNotificationCount()
 ├── kudos-queries.ts          — fetchKudosFeed(), fetchHashtags(), fetchKudosStats(), etc.
-├── query-keys.ts             — stable react-query key factory (includes: currentSunner, myKudos, sunnerProfile, sunnerKudos, recentSearches, sunnerSearchPaged, …)
+├── query-keys.ts             — stable react-query key factory (includes: currentSunner, myKudos, sunnerProfile, sunnerKudos, recentSearches, sunnerSearchPaged, notifications, unreadCount, …)
 ├── use-awards.ts             — useAwards() → { awards, isLoading, isError, isEmpty, refetch }
 ├── use-award-detail.ts       — useAwardDetail(awardId?) → selected award for AwardDetailScreen
 ├── use-kudos-flag.ts         — useKudosFlag() → { isKudosEnabled, isLoading, isError }
@@ -182,10 +183,12 @@ src/data/
 ├── use-search-sunners-paged.ts — useSearchSunnersPaged(query) → infinite-scroll sunner search (10/page) for Search screen
 ├── recent-searches.ts        — fetchRecentSearches(), upsertRecentSearch(), deleteRecentSearch() Supabase calls
 ├── use-recent-searches.ts    — useRecentSearches(), useRecordRecentSearch(), useRemoveRecentSearch() hooks (backed by recent_searches table)
-├── use-current-sunner.ts     — useCurrentSunner() → current user's Sunner row + badge label (via toBadgeLabel)
+├── use-current-sunner.ts     — useCurrentSunner() → current user's Sunner row + badge label (via toBadgeLabel on unique_sender_count: New 1-4 / Rising 5-9 / Super 10-20 / Legend >20)
 ├── kudos-queries-profile.ts  — fetchMyKudos(mode) → received/sent kudos for the current user; fetchKudosForSunner(sunnerId, mode) → kudos for any sunner
 ├── use-my-kudos.ts           — useMyKudos(mode) → paginated received/sent kudos list for Profile screen; useSunnerKudos(sunnerId, mode) → paginated kudos for OtherProfileScreen
 ├── use-sunner-profile.ts     — useSunnerProfile(sunnerId) → any sunner's row via fetchSunnerById; SunnerProfile type (alias of CurrentSunnerProfile + optional kudosReceivedCount)
+├── use-notifications.ts      — useNotifications() → list (cap 50), on-focus refetch; backed by notifications table
+├── use-mark-notifications-read.ts — useMarkNotificationsRead() → { markAll, markOne } mutations; invalidates notifications + unreadCount
 ├── use-open-secret-box.ts    — useOpenSecretBox() → mutation: call open_secret_box() RPC → returns { reward, remaining }
 ├── use-create-kudo.ts        — useCreateKudo() → mutation: upload images → insert kudo + hashtags
 ├── write-kudo-validation.ts  — form validation rules for the compose screen

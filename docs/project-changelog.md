@@ -2,6 +2,34 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [1.0.5] — 2026-06-28
+
+### Added
+
+- **Notifications screen** — `Notifications` route (was `PlaceholderScreen`) now renders `NotificationsScreen` (`src/screens/notifications/`). Lists the current user's notifications (capped at 50, refetched on focus). Seven notification types: `kudos_received`, `heart_received`, `secret_box`, `level_up`, `content_hidden`, `badge_collected`, `review_request` — each rendered with a type icon, a localised templated message (message text constructed client-side from per-type i18n templates + `params` bag, VN and EN), relative time, and a red unread dot.
+- **"Đánh dấu đọc tất cả"** — header action marks all unread notifications read in one call (`markAll`). Tapping an individual notification marks it read (`markOne`) and navigates per type: `kudos_received` → `KudosDetail`; `secret_box` → `SecretBox`; `level_up` / `badge_collected` → Profile tab; `content_hidden` → `CommunityRules` inline link. `review_request` is a no-op (no admin screen).
+- **Data hooks** — `src/data/use-notifications.ts` (`useNotifications()` — list, on-focus refetch, cap 50) and `src/data/use-mark-notifications-read.ts` (`useMarkNotificationsRead()` — `markAll` / `markOne` mutations, invalidates `notifications` + `unreadCount` query keys).
+- **`notifications` table extended** — migration `0018_notifications_type.sql` adds `type text CHECK(... 7 values ...)`, `target_id uuid`, and `params jsonb` columns; adds `notif_update` RLS UPDATE policy (`user_id = auth.uid()`). Seeds 7 notifications (one per type) for the test account.
+
+> **Action required:** Apply migration `0018_notifications_type.sql` to Supabase.
+
+---
+
+## [1.0.4] — 2026-06-28
+
+### Added
+
+- **Thể lệ (Community Rules) screen** — new static-content screen at route `CommunityRules` (`src/screens/community-rules/`). Content sections: Hero badge tier explanations (New / Rising / Super / Legend, driven by unique-sender count), the 6-icon Secret Box reward mechanic, and the National Kudos prize. Actions: "Đóng" (go back) and "Viết Kudos" (navigates to `WriteKudo`). i18n keys `community_rules.*` added to VN and EN translations. No new migration.
+
+### Changed
+
+- **Hero badge redesigned — 4 tiers by unique senders** — `toBadgeLabel()` in `src/data/kudos-map.ts` now derives badge from `unique_sender_count` (not total kudos received): New Hero 1–4, Rising Hero 5–9, Super Hero 10–20, Legend Hero >20. `sunners.unique_sender_count int` column added via migration `0016_hero_badge_unique_senders.sql` (backfilled from `kudos_received_count`); `starTier` continues to use `kudos_received_count`. New Hero and Super Hero tiers fall back to text (no badge image asset yet).
+- **Secret Box reward is now no-duplicate** — `open_secret_box()` RPC rewritten (migration `0017_secret_box_no_duplicate.sql`): each open awards an icon the recipient does not yet own; once all 6 icons are collected the box opens with `reward: null` and `all_collected: true` surfaced as a toast. Migration also adds a per-user advisory lock and seeds 4 additional unopened boxes for the test account.
+
+> **Action required:** Apply migrations `0016_hero_badge_unique_senders.sql` and `0017_secret_box_no_duplicate.sql` to Supabase.
+
+---
+
 ## [1.0.3] — 2026-06-28
 
 ### Changed

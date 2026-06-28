@@ -16,8 +16,8 @@ const MAX_PROFILE_KUDOS = 20;
 // Same joined projection the feed uses (sender/receiver/hashtags).
 const KUDO_SELECT = `id, sender_id, receiver_id, title, body, is_anonymous, anonymous_nickname,
    heart_count, photo_urls, status, created_at, deleted_at,
-   sender:sunners!kudos_sender_id_fkey(id, full_name, role_code, avatar_url, kudos_received_count, department_id),
-   receiver:sunners!kudos_receiver_id_fkey(id, full_name, role_code, avatar_url, kudos_received_count, department_id),
+   sender:sunners!kudos_sender_id_fkey(id, full_name, role_code, avatar_url, kudos_received_count, unique_sender_count, department_id),
+   receiver:sunners!kudos_receiver_id_fkey(id, full_name, role_code, avatar_url, kudos_received_count, unique_sender_count, department_id),
    kudo_hashtags(hashtag_id, hashtags(tag))`;
 
 /**

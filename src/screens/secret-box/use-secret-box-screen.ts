@@ -46,6 +46,8 @@ export function useSecretBoxScreen(): UseSecretBoxScreenResult {
         setReward(result.reward);
         setRemaining(result.remaining);
         setOpened(true);
+      } else if (result.allCollected) {
+        showToast(t('secret_box.all_collected'));
       }
     } catch {
       showToast(t('secret_box.error'));

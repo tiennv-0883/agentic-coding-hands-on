@@ -22,6 +22,7 @@ export type AppStackParamList = {
   Search: undefined;
   Notifications: undefined;
   SecretBox: undefined;
+  CommunityRules: undefined;
   AwardDetail: { awardId: string };
   AwardsOverview: undefined;
   KudosOverview: undefined;

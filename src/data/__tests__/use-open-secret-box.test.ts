@@ -61,6 +61,7 @@ describe('useOpenSecretBox', () => {
       expect(openResult).toEqual({
         reward: 'Golden Badge',
         remaining: 3,
+        allCollected: false,
       });
     });
 
@@ -114,6 +115,7 @@ describe('useOpenSecretBox', () => {
       expect(openResult).toEqual({
         reward: null,
         remaining: 0,
+        allCollected: false,
       });
     });
 
@@ -264,9 +266,9 @@ describe('useOpenSecretBox', () => {
       });
 
       expect(results).toEqual([
-        { reward: 'Gold', remaining: 2 },
-        { reward: 'Silver', remaining: 1 },
-        { reward: 'Bronze', remaining: 0 },
+        { reward: 'Gold', remaining: 2, allCollected: false },
+        { reward: 'Silver', remaining: 1, allCollected: false },
+        { reward: 'Bronze', remaining: 0, allCollected: false },
       ]);
     });
   });

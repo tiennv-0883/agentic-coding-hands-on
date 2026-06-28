@@ -1,7 +1,7 @@
 /**
  * Tests for useCurrentSunner hook.
  * Covers: null when no auth user; maps sunner row → {id, fullName, roleCode, avatarUrl, badge};
- * badge derivation: >=50 → 'Legend Hero', >=20 → 'Rising Hero', else undefined.
+ * badge derivation from unique_sender_count: >20 → 'Legend Hero', >=10 → 'Super Hero', >=5 → 'Rising Hero', >=1 → 'New Hero', else undefined.
  */
 import React from 'react';
 import { renderHook, waitFor } from '@testing-library/react-native';
@@ -96,6 +96,7 @@ describe('useCurrentSunner', () => {
                 role_code: 'SWE',
                 avatar_url: 'https://example.com/avatar.jpg',
                 kudos_received_count: 25,
+                unique_sender_count: 5,
               },
               error: null,
             }),
@@ -118,7 +119,7 @@ describe('useCurrentSunner', () => {
         avatarUrl: 'https://example.com/avatar.jpg',
         badge: 'Rising Hero',
         kudosReceivedCount: 25,
-      });
+      }); // unique_sender_count: 5 → Rising Hero
     });
 
     it('handles null full_name, role_code, avatar_url gracefully', async () => {
@@ -136,6 +137,7 @@ describe('useCurrentSunner', () => {
                 role_code: null,
                 avatar_url: null,
                 kudos_received_count: 10,
+                unique_sender_count: 0,
               },
               error: null,
             }),
@@ -163,7 +165,7 @@ describe('useCurrentSunner', () => {
   });
 
   describe('badge derivation', () => {
-    it('returns "Legend Hero" when kudos_received_count >= 50', async () => {
+    it('returns "Legend Hero" when unique_sender_count > 20', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -177,7 +179,8 @@ describe('useCurrentSunner', () => {
                 full_name: 'Alice',
                 role_code: 'PM',
                 avatar_url: null,
-                kudos_received_count: 50,
+                kudos_received_count: 100,
+                unique_sender_count: 21,
               },
               error: null,
             }),
@@ -194,7 +197,7 @@ describe('useCurrentSunner', () => {
       });
     });
 
-    it('returns "Legend Hero" for count > 50', async () => {
+    it('returns "Super Hero" when unique_sender_count >= 10', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -209,6 +212,7 @@ describe('useCurrentSunner', () => {
                 role_code: 'SWE',
                 avatar_url: null,
                 kudos_received_count: 100,
+                unique_sender_count: 15,
               },
               error: null,
             }),
@@ -221,11 +225,11 @@ describe('useCurrentSunner', () => {
       });
 
       await waitFor(() => {
-        expect(result.current.profile?.badge).toBe('Legend Hero');
+        expect(result.current.profile?.badge).toBe('Super Hero');
       });
     });
 
-    it('returns "Rising Hero" when kudos_received_count >= 20 and < 50', async () => {
+    it('returns "Rising Hero" when unique_sender_count >= 5', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -240,6 +244,7 @@ describe('useCurrentSunner', () => {
                 role_code: 'DEV',
                 avatar_url: null,
                 kudos_received_count: 20,
+                unique_sender_count: 5,
               },
               error: null,
             }),
@@ -256,7 +261,7 @@ describe('useCurrentSunner', () => {
       });
     });
 
-    it('returns "Rising Hero" for count between 20 and 49', async () => {
+    it('returns "New Hero" when unique_sender_count === 1', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -271,6 +276,7 @@ describe('useCurrentSunner', () => {
                 role_code: 'QA',
                 avatar_url: null,
                 kudos_received_count: 35,
+                unique_sender_count: 1,
               },
               error: null,
             }),
@@ -283,11 +289,11 @@ describe('useCurrentSunner', () => {
       });
 
       await waitFor(() => {
-        expect(result.current.profile?.badge).toBe('Rising Hero');
+        expect(result.current.profile?.badge).toBe('New Hero');
       });
     });
 
-    it('returns undefined badge when kudos_received_count < 20', async () => {
+    it('returns undefined badge when unique_sender_count === 0', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -301,7 +307,8 @@ describe('useCurrentSunner', () => {
                 full_name: 'Eve',
                 role_code: 'HR',
                 avatar_url: null,
-                kudos_received_count: 10,
+                kudos_received_count: 50,
+                unique_sender_count: 0,
               },
               error: null,
             }),
@@ -318,7 +325,7 @@ describe('useCurrentSunner', () => {
       });
     });
 
-    it('returns undefined badge when kudos_received_count is 0', async () => {
+    it('returns "Super Hero" for edge case unique_sender_count = 20', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -333,6 +340,7 @@ describe('useCurrentSunner', () => {
                 role_code: 'CS',
                 avatar_url: null,
                 kudos_received_count: 0,
+                unique_sender_count: 20,
               },
               error: null,
             }),
@@ -345,7 +353,7 @@ describe('useCurrentSunner', () => {
       });
 
       await waitFor(() => {
-        expect(result.current.profile?.badge).toBeUndefined();
+        expect(result.current.profile?.badge).toBe('Super Hero');
       });
     });
   });

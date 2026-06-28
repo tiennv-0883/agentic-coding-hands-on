@@ -206,6 +206,23 @@ describe('useSecretBoxScreen', () => {
       expect(result.current.opened).toBe(false);
     });
 
+    it('shows the all-collected toast when allCollected and no new reward', async () => {
+      mockOpenAsync.mockResolvedValue({
+        reward: null,
+        remaining: 1,
+        allCollected: true,
+      });
+
+      const { result } = await renderHook(() => useSecretBoxScreen());
+
+      await act(async () => {
+        await result.current.onOpen();
+      });
+
+      expect(result.current.opened).toBe(false);
+      expect(mockShowToast).toHaveBeenCalledWith('secret_box.all_collected');
+    });
+
     it('updates unopened count reactively when stats change (before any open)', async () => {
       const { result, rerender } = await renderHook(() => useSecretBoxScreen());
 

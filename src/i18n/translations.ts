@@ -131,7 +131,61 @@ export const translations: Record<Language, Translations> = {
     'secret_box.opening': 'Đang mở...',
     'secret_box.reward_congrats': 'Chúc mừng bạn đã nhận được phần quà từ BTC SAA 2025',
     'secret_box.open_another': 'Mở tiếp',
+    'secret_box.all_collected': 'Bạn đã sưu tập đủ trọn bộ 6 icon!',
     'secret_box.error': 'Không mở được secret box. Vui lòng thử lại.',
+    'community_rules.header': 'Thể lệ',
+    'community_rules.intro_subtitle':
+      'NGƯỜI NHẬN KUDOS: HUY HIỆU HERO CHO NHỮNG ẢNH HƯỞNG TÍCH CỰC',
+    'community_rules.intro_desc':
+      'Dựa trên số lượng đồng đội gửi trao Kudos, bạn sẽ sở hữu Huy hiệu Hero tương ứng, được hiển thị trực tiếp cạnh tên profile',
+    // New + Rising share the same description per the Figma "Thể lệ" design.
+    'community_rules.tier_new_threshold': 'Có 1-4 người gửi Kudos cho bạn',
+    'community_rules.tier_new_desc':
+      'Hành trình lan tỏa điều tốt đẹp bắt đầu – những lời cảm ơn và ghi nhận đầu tiên đã tìm đến bạn.',
+    'community_rules.tier_rising_threshold': 'Có 5-9 người gửi Kudos cho bạn',
+    'community_rules.tier_rising_desc':
+      'Hành trình lan tỏa điều tốt đẹp bắt đầu – những lời cảm ơn và ghi nhận đầu tiên đã tìm đến bạn.',
+    'community_rules.tier_super_threshold': 'Có 10–20 người gửi Kudos cho bạn',
+    'community_rules.tier_super_desc':
+      'Bạn đã trở thành biểu tượng được tin tưởng và yêu quý, người luôn sẵn sàng hỗ trợ và được nhiều đồng đội nhớ đến.',
+    'community_rules.tier_legend_threshold': 'Có hơn 20 người gửi Kudos cho bạn',
+    'community_rules.tier_legend_desc':
+      'Bạn đã trở thành biểu tượng được tin tưởng và yêu quý, người luôn sẵn sàng hỗ trợ và được nhiều đồng đội nhớ đến.',
+    'community_rules.reward_title':
+      'NGƯỜI GỬI KUDOS: SƯU TẬP TRỌN BỘ 6 ICON, NHẬN NGAY PHẦN QUÀ BÍ ẨN',
+    'community_rules.reward_desc':
+      'Mỗi lời Kudos bạn gửi sẽ được đăng tải trên hệ thống và nhận về những lượt ❤️ từ cộng đồng Sunner. Cứ mỗi 5 lượt ❤️, bạn sẽ được mở 1 Secret Box, với cơ hội nhận về một trong 6 icon độc quyền của SAA.',
+    'community_rules.reward_footer':
+      'Những Sunner thu thập trọn bộ 6 icon sẽ nhận về một phần quà bí ẩn từ SAA 2025.',
+    'community_rules.national_title': 'KUDOS QUỐC DÂN',
+    'community_rules.national_desc':
+      '5 Kudos nhận về nhiều ❤️ nhất toàn Sun* sẽ chính thức trở thành Kudos Quốc Dân và được trao phần quà đặc biệt từ SAA 2025: Root Further.',
+    'community_rules.close': 'Đóng',
+    'community_rules.write_kudo': 'Viết Kudos',
+    'notifications.header': 'Thông báo',
+    'notifications.mark_all_read': 'Đánh dấu đọc tất cả',
+    'notifications.empty': 'Chưa có thông báo nào',
+    'notifications.error': 'Không tải được thông báo. Vui lòng thử lại.',
+    'notifications.community_standards_link': 'Tiêu chuẩn cộng đồng',
+    'notifications.type.kudos_received':
+      'Sunner {name} vừa gửi đến bạn lời ghi nhận đầy yêu thương!',
+    'notifications.type.heart_received':
+      'Wow! Lời nhắn gửi của bạn cho Sunner {name} vừa nhận thêm lượt tim!',
+    'notifications.type.secret_box':
+      'Chúc mừng! Bạn vừa nhận được lượt mở Secret Box mới! Click vào đây để mở ngay nhé!',
+    'notifications.type.level_up':
+      'Bạn nhận được {count} lời nhắn gửi từ đồng nghiệp và thăng hạng {level}! Tiếp tục lan tỏa năng lượng tích cực đến đồng nghiệp nhé!',
+    'notifications.type.content_hidden':
+      'Tiếc quá! Bạn có một lời nhắn bị tạm ẩn vì "vướng" một số tiêu chuẩn! Hãy xem các tiêu chuẩn và gửi lại cho đồng đội nhé!',
+    'notifications.type.badge_collected':
+      'Chúc mừng bạn đã thu thập đủ {count} huy hiệu của SAA. Bạn đã nhận được phần quà từ BTC chính là {gift}. BTC sẽ liên hệ để gửi quà đến bạn vào cuối sự kiện.',
+    'notifications.type.review_request':
+      'Có {count} lời nhắn cần bạn xem xét! Một lời nhắn vừa bị hệ thống gắn cờ nghi ngờ vi phạm tiêu chuẩn. Vui lòng kiểm tra và xác nhận trạng thái: Hợp lệ / Tạm ẩn / Reject.',
+    'notifications.time.just_now': 'Vừa xong',
+    'notifications.time.minutes_ago': '{count} phút trước',
+    'notifications.time.hours_ago': '{count} giờ trước',
+    'notifications.time.days_ago': '{count} ngày trước',
+    'notifications.time.months_ago': '{count} tháng trước',
   },
   EN: {
     'login.description': 'Start your journey with SAA 2025.\nLog in to explore!',
@@ -256,6 +310,59 @@ export const translations: Record<Language, Translations> = {
     'secret_box.opening': 'Opening...',
     'secret_box.reward_congrats': 'Congratulations! You received a gift from the SAA 2025 organizers',
     'secret_box.open_another': 'Open another',
+    'secret_box.all_collected': "You've collected all 6 icons!",
     'secret_box.error': 'Could not open the secret box. Please try again.',
+    'community_rules.header': 'Rules',
+    'community_rules.intro_subtitle':
+      'KUDOS RECEIVERS: HERO BADGES FOR POSITIVE IMPACT',
+    'community_rules.intro_desc':
+      'Based on how many teammates send you Kudos, you earn a matching Hero badge shown right next to your name on your profile',
+    'community_rules.tier_new_threshold': '1-4 people sent you Kudos',
+    'community_rules.tier_new_desc':
+      'The journey of spreading good begins — the first thank-yous and recognitions have found their way to you.',
+    'community_rules.tier_rising_threshold': '5-9 people sent you Kudos',
+    'community_rules.tier_rising_desc':
+      'The journey of spreading good begins — the first thank-yous and recognitions have found their way to you.',
+    'community_rules.tier_super_threshold': '10–20 people sent you Kudos',
+    'community_rules.tier_super_desc':
+      'You have become a trusted and beloved figure, always ready to help and remembered by many teammates.',
+    'community_rules.tier_legend_threshold': 'More than 20 people sent you Kudos',
+    'community_rules.tier_legend_desc':
+      'You have become a trusted and beloved figure, always ready to help and remembered by many teammates.',
+    'community_rules.reward_title':
+      'KUDOS SENDERS: COLLECT ALL 6 ICONS TO RECEIVE A MYSTERY GIFT',
+    'community_rules.reward_desc':
+      'Every Kudos you send is published on the system and earns ❤️ from the Sunner community. For every 5 ❤️, you get to open 1 Secret Box for a chance to win one of the 6 exclusive SAA icons.',
+    'community_rules.reward_footer':
+      'Sunners who collect all 6 icons will receive a mystery gift from SAA 2025.',
+    'community_rules.national_title': 'NATIONAL KUDOS',
+    'community_rules.national_desc':
+      'The 5 Kudos with the most ❤️ across all of Sun* will officially become National Kudos and receive a special gift from SAA 2025: Root Further.',
+    'community_rules.close': 'Close',
+    'community_rules.write_kudo': 'Write Kudos',
+    'notifications.header': 'Notifications',
+    'notifications.mark_all_read': 'Mark all as read',
+    'notifications.empty': 'No notifications yet',
+    'notifications.error': 'Could not load notifications. Please try again.',
+    'notifications.community_standards_link': 'Community standards',
+    'notifications.type.kudos_received':
+      'Sunner {name} just sent you a heartfelt recognition!',
+    'notifications.type.heart_received':
+      'Wow! Your Kudos to Sunner {name} just received another heart!',
+    'notifications.type.secret_box':
+      'Congratulations! You just earned a new Secret Box open! Tap here to open it now!',
+    'notifications.type.level_up':
+      'You received {count} Kudos from colleagues and ranked up to {level}! Keep spreading positive energy!',
+    'notifications.type.content_hidden':
+      'What a pity! One of your messages was hidden for "bumping into" some standards. Check the standards and resend it to your teammates!',
+    'notifications.type.badge_collected':
+      'Congratulations on collecting all {count} SAA badges. You received a gift from the organizers: {gift}. They will contact you to deliver it at the end of the event.',
+    'notifications.type.review_request':
+      'You have {count} messages to review! A message was flagged by the system for a suspected standards violation. Please check and confirm its status: Valid / Hidden / Reject.',
+    'notifications.time.just_now': 'Just now',
+    'notifications.time.minutes_ago': '{count} minutes ago',
+    'notifications.time.hours_ago': '{count} hours ago',
+    'notifications.time.days_ago': '{count} days ago',
+    'notifications.time.months_ago': '{count} months ago',
   },
 };

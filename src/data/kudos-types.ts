@@ -108,8 +108,8 @@ export interface GiftRecipientView {
 }
 
 // ─── KudosView — view-model fed directly to KudosCard ────────────────────────
-// Star tier thresholds: ≥50 → 3, ≥20 → 2, ≥10 → 1, else 0.
-// Badge is derived from kudos_received_count on the receiver sunner.
+// Star tier thresholds (from kudos_received_count): ≥50 → 3, ≥20 → 2, ≥10 → 1, else 0.
+// Hero badge is derived from unique_sender_count on the sunner (see toBadgeLabel).
 
 export type StarTier = 0 | 1 | 2 | 3;
 

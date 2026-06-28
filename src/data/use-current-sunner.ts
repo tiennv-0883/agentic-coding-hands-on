@@ -1,7 +1,7 @@
 /**
  * Current authenticated sunner's profile (Profile screen header):
- * name, team/role code, avatar, and achievement badge derived from
- * kudos_received_count. RLS scopes the row to auth.uid().
+ * name, team/role code, avatar, and Hero badge derived from
+ * unique_sender_count. RLS scopes the row to auth.uid().
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -13,7 +13,7 @@ export interface CurrentSunnerProfile {
   fullName: string;
   roleCode: string;
   avatarUrl: string | null;
-  /** "Legend Hero" | "Rising Hero" | undefined — derived from received count. */
+  /** "New/Rising/Super/Legend Hero" | undefined — derived from unique senders. */
   badge?: string;
   /** Total kudos received (authoritative count; not capped by any list limit). */
   kudosReceivedCount?: number;
@@ -21,7 +21,7 @@ export interface CurrentSunnerProfile {
 
 /** Columns selected for a sunner profile (own or other). */
 export const SUNNER_PROFILE_SELECT =
-  'id, full_name, role_code, avatar_url, kudos_received_count';
+  'id, full_name, role_code, avatar_url, kudos_received_count, unique_sender_count';
 
 /** Map a raw sunners row → CurrentSunnerProfile (shared by own + other profile). */
 export function mapSunnerRowToProfile(
@@ -32,7 +32,7 @@ export function mapSunnerRowToProfile(
     fullName: (data.full_name as string) ?? '',
     roleCode: (data.role_code as string | null) ?? '',
     avatarUrl: (data.avatar_url as string | null) ?? null,
-    badge: toBadgeLabel((data.kudos_received_count as number) ?? 0),
+    badge: toBadgeLabel((data.unique_sender_count as number) ?? 0),
     kudosReceivedCount: (data.kudos_received_count as number) ?? 0,
   };
 }

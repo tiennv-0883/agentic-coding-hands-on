@@ -9,19 +9,26 @@ import { supabase } from '../lib/supabase';
 import { queryKeys } from './query-keys';
 
 export interface OpenSecretBoxResult {
-  /** Reward name (e.g. "Khăn Root Further"), or null when no box was available. */
+  /** Reward icon name (e.g. "Stay Gold"), or null when no new icon was awarded. */
   reward: string | null;
   /** Remaining unopened boxes after this open. */
   remaining: number;
+  /** True when the box opened but all 6 icons are already collected (no new icon). */
+  allCollected: boolean;
 }
 
 async function openSecretBox(): Promise<OpenSecretBoxResult> {
   const { data, error } = await supabase.rpc('open_secret_box');
   if (error) throw error;
-  const result = data as { reward: string | null; remaining: number } | null;
+  const result = data as {
+    reward: string | null;
+    remaining: number;
+    all_collected?: boolean;
+  } | null;
   return {
     reward: result?.reward ?? null,
     remaining: result?.remaining ?? 0,
+    allCollected: result?.all_collected ?? false,
   };
 }
 

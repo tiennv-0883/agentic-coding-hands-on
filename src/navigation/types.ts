@@ -21,6 +21,7 @@ export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabsParamList>;
   Search: undefined;
   Notifications: undefined;
+  SecretBox: undefined;
   AwardDetail: { awardId: string };
   AwardsOverview: undefined;
   KudosOverview: undefined;

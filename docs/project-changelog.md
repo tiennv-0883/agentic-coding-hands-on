@@ -2,6 +2,20 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [1.0.0] — 2026-06-28
+
+### Added
+
+- **Open Secret Box screen** — `SecretBox` route (was placeholder toast on "Mở Secret Box" buttons) now renders `SecretBoxScreen`: tapping the gift box calls the `open_secret_box()` RPC, which opens the current user's oldest unopened box, assigns a random reward from a 6-name pool, and returns `{ reward, remaining }`; the screen reveals the reward and remaining box count.
+- **`open_secret_box` RPC** — `SECURITY DEFINER` function (migration `0014_secret_box_open.sql`); all writes to `secret_boxes` are intentionally definer-only through this RPC.
+- **`secret_boxes.reward` column** — `text` column added via migration `0014_secret_box_open.sql`; populated atomically by `open_secret_box()`.
+- **Data hook** — `src/data/use-open-secret-box.ts` — `useOpenSecretBox()` mutation hook driving the SecretBox screen.
+- **Navigation wired** — "Mở Secret Box" buttons on Profile screen and Sun\*Kudos screen now navigate to `SecretBox` (previously showed a placeholder toast).
+- **i18n** — `secret_box.*` keys added to VN and EN translations.
+- **Box/reward images** — placeholder assets in place; final assets to be hand-exported later.
+
+---
+
 ## [0.9.0] — 2026-06-28
 
 ### Added

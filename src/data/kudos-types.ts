@@ -63,6 +63,8 @@ export interface SecretBox {
   id: string;
   user_id: string;
   opened_at: string | null;
+  /** Reward name assigned when the box is opened (open_secret_box RPC); null until opened. */
+  reward: string | null;
   created_at: string;
 }
 

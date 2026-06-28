@@ -12,11 +12,6 @@ import { useToggleHeart } from '../../data/use-toggle-heart';
 import type { KudosCardHandlers } from './map-kudos-view-to-card';
 import type { KudosFiltersState } from '../../features/kudos/use-kudos-filters';
 
-// Per clarifications.md: Secret Box tap → placeholder toast. Reward/open animation
-// is out of scope (undefined in design). This string is intentionally hardcoded
-// until a dedicated i18n key is added with the reward flow.
-const SECRET_BOX_PLACEHOLDER_MSG = 'Tính năng đang phát triển';
-
 export interface SunKudosHandlers {
   cardHandlers: KudosCardHandlers;
   handleSendKudo: () => void;
@@ -44,8 +39,8 @@ export function useSunKudosHandlers(
   }, [navigation]);
 
   const handleOpenSecretBox = useCallback(() => {
-    showToast(SECRET_BOX_PLACEHOLDER_MSG);
-  }, [showToast]);
+    navigation.navigate('SecretBox');
+  }, [navigation]);
 
   const handleSearch = useCallback(() => {
     navigation.navigate('Search');

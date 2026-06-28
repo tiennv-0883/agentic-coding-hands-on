@@ -18,8 +18,6 @@ import { useToast } from '../../features/kudos/toast';
 import type { KudosCardHandlers } from '../kudos/map-kudos-view-to-card';
 import type { KudosView } from '../../data/kudos-types';
 
-const SECRET_BOX_PLACEHOLDER_MSG = 'Tính năng đang phát triển';
-
 const ZERO_STATS: PersonalStats = {
   receivedCount: 0,
   sentCount: 0,
@@ -61,8 +59,8 @@ export function useProfileScreen(): UseProfileScreenResult {
     [navigation],
   );
   const onOpenSecretBox = useCallback(
-    () => showToast(SECRET_BOX_PLACEHOLDER_MSG),
-    [showToast],
+    () => navigation.navigate('SecretBox'),
+    [navigation],
   );
 
   const cardHandlers: KudosCardHandlers = useMemo(

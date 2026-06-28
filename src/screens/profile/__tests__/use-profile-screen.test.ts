@@ -364,11 +364,9 @@ describe('useProfileScreen', () => {
       expect(mockNavigation.navigate).toHaveBeenCalledWith('Notifications');
     });
 
-    it('onOpenSecretBox shows placeholder toast', async () => {
-      const mockShowToast = jest.fn();
-      mockUseToast.mockReturnValue({
-        showToast: mockShowToast,
-      });
+    it('onOpenSecretBox navigates to SecretBox', async () => {
+      const mockNavigation = { navigate: jest.fn() };
+      mockUseNavigation.mockReturnValue(mockNavigation);
 
       const { result } = await renderHook(() => useProfileScreen());
 
@@ -376,7 +374,7 @@ describe('useProfileScreen', () => {
         result.current.onOpenSecretBox();
       });
 
-      expect(mockShowToast).toHaveBeenCalledWith('Tính năng đang phát triển');
+      expect(mockNavigation.navigate).toHaveBeenCalledWith('SecretBox');
     });
   });
 

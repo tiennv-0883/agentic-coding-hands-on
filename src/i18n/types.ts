@@ -120,6 +120,14 @@ export interface Translations {
   'profile.filter_sent': string;
   'profile.send_kudo_cta': string;
   'profile.received_count': string;
+  'secret_box.header': string;
+  'secret_box.title': string;
+  'secret_box.subtitle': string;
+  'secret_box.empty': string;
+  'secret_box.unopened_label': string;
+  'secret_box.reward_congrats': string;
+  'secret_box.open_another': string;
+  'secret_box.error': string;
 }
 
 export type TranslationKey = keyof Translations;

@@ -7,6 +7,7 @@ import { WriteKudoScreen } from '../screens/kudos/write-kudo/write-kudo-screen';
 import { SearchScreen } from '../screens/kudos/search';
 import { AwardDetailScreen } from '../screens/awards';
 import { OtherProfileScreen } from '../screens/profile';
+import { SecretBoxScreen } from '../screens/secret-box';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -24,6 +25,7 @@ export function AppStack(): React.JSX.Element {
       <Stack.Screen name="Notifications">
         {() => <PlaceholderScreen title="Notifications" />}
       </Stack.Screen>
+      <Stack.Screen name="SecretBox" component={SecretBoxScreen} />
       <Stack.Screen name="AwardDetail" component={AwardDetailScreen} />
       <Stack.Screen name="AwardsOverview">
         {() => <PlaceholderScreen title="Awards Overview" />}

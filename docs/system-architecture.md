@@ -71,6 +71,7 @@ AppStack (NativeStack)
 ├── KudosOverview   → PlaceholderScreen
 ├── KudosDetail     → PlaceholderScreen
 ├── WriteKudo       → WriteKudoScreen      (real — compose kudo form; accepts optional { recipientId, recipientName } to prefill recipient)
+├── SecretBox       → SecretBoxScreen      (real — opens oldest unopened box via open_secret_box() RPC, reveals reward)
 ├── KudosFeed       → PlaceholderScreen
 └── AccessDenied    → AccessDeniedScreen
 ```
@@ -138,13 +139,16 @@ Apply instructions: `supabase/README.md`.
 | `kudo_hashtags` | `kudo_id` → `kudos`, `hashtag_id` → `hashtags` | `authenticated` SELECT all rows |
 | `kudo_hearts` | `id`, `kudo_id` → `kudos`, `user_id` → `auth.users`, `created_at` | `authenticated` SELECT all rows; INSERT/DELETE own rows |
 | `gift_recipients` | `id`, `kudo_id` → `kudos`, `recipient_id` → `sunners` | `authenticated` SELECT all rows |
-| `secret_boxes` | `id`, `sender_id` → `sunners`, `recipient_id` → `sunners`, `message`, `opened_at`, `created_at` | `authenticated` SELECT where sender or recipient |
+| `secret_boxes` | `id`, `sender_id` → `sunners`, `recipient_id` → `sunners`, `message`, `reward`, `opened_at`, `created_at` | `authenticated` SELECT where sender or recipient; writes via `open_secret_box()` RPC only |
 | `app_config` | `key` (PK), `value` | `authenticated` SELECT all rows |
 | `recent_searches` | `user_id` → `auth.users`, `sunner_id` → `sunners`, `searched_at`, UNIQUE(`user_id`, `sunner_id`) | own-row: SELECT/INSERT/UPDATE/DELETE where `user_id = auth.uid()` |
 
-**RPC:** `toggle_heart(kudo_id uuid)` — inserts or deletes the calling user's heart on a kudo (upsert/delete pattern); returns the new heart count.
+**RPCs:**
 
-Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`.
+- `toggle_heart(kudo_id uuid)` — inserts or deletes the calling user's heart on a kudo (upsert/delete pattern); returns the new heart count.
+- `open_secret_box()` — `SECURITY DEFINER`; opens the calling user's oldest unopened box, assigns a random reward from a 6-name pool, sets `secret_boxes.reward` and `opened_at`, returns `jsonb { reward text, remaining int }`.
+
+Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`, `0014_secret_box_open.sql`.
 
 ### Storage
 
@@ -182,6 +186,7 @@ src/data/
 ├── kudos-queries-profile.ts  — fetchMyKudos(mode) → received/sent kudos for the current user; fetchKudosForSunner(sunnerId, mode) → kudos for any sunner
 ├── use-my-kudos.ts           — useMyKudos(mode) → paginated received/sent kudos list for Profile screen; useSunnerKudos(sunnerId, mode) → paginated kudos for OtherProfileScreen
 ├── use-sunner-profile.ts     — useSunnerProfile(sunnerId) → any sunner's row via fetchSunnerById; SunnerProfile type (alias of CurrentSunnerProfile + optional kudosReceivedCount)
+├── use-open-secret-box.ts    — useOpenSecretBox() → mutation: call open_secret_box() RPC → returns { reward, remaining }
 ├── use-create-kudo.ts        — useCreateKudo() → mutation: upload images → insert kudo + hashtags
 ├── write-kudo-validation.ts  — form validation rules for the compose screen
 ├── markdown-format.ts        — markdown utility helpers

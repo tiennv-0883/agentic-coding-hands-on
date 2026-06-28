@@ -30,4 +30,9 @@ export const queryKeys = {
   currentSunner: () => ['currentSunner'] as const,
   /** Current user's received/sent kudos (Profile screen list). */
   myKudos: (mode: string) => ['myKudos', mode] as const,
+  /** Another sunner's profile (Other Profile screen header). */
+  sunnerProfile: (sunnerId: string) => ['sunnerProfile', sunnerId] as const,
+  /** Another sunner's received/sent kudos (Other Profile screen list). */
+  sunnerKudos: (sunnerId: string, mode: string) =>
+    ['sunnerKudos', sunnerId, mode] as const,
 } as const;

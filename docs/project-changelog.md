@@ -2,6 +2,21 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.9.0] — 2026-06-28
+
+### Added
+
+- **Other Profile screen** — `KudosProfile { sunnerId }` route (was `PlaceholderScreen`) now renders `OtherProfileScreen`: profile header, icon-collection placeholder, a "send kudo to X" CTA that opens `WriteKudo` prefilled with that recipient, and the sunner's received kudos list.
+- **WriteKudo prefill** — `WriteKudo` route now accepts optional `{ recipientId, recipientName }` params; the compose form prefills the recipient field when both are supplied.
+- **Data layer** — three additions:
+  - `src/data/use-sunner-profile.ts` — `useSunnerProfile(sunnerId)` fetches any sunner's row by ID via `fetchSunnerById`; exposes `SunnerProfile` (alias of `CurrentSunnerProfile` extended with optional `kudosReceivedCount`).
+  - `src/data/kudos-queries-profile.ts` — `fetchKudosForSunner(sunnerId, mode)` added alongside existing `fetchMyKudos`; drives the received-kudos list on `OtherProfileScreen`.
+  - `src/data/use-my-kudos.ts` — `useSunnerKudos(sunnerId, mode)` hook added (paginated, backed by `fetchKudosForSunner`).
+- **Query keys** — `sunnerProfile(sunnerId)` and `sunnerKudos(sunnerId, mode)` added to `src/data/query-keys.ts`.
+- **No schema change** — uses existing `sunners`/`kudos` tables and RLS; no new migrations.
+
+---
+
 ## [0.8.0] — 2026-06-28
 
 ### Added

@@ -25,7 +25,7 @@ export type AppStackParamList = {
   AwardsOverview: undefined;
   KudosOverview: undefined;
   KudosDetail: { kudosId: string };
-  WriteKudo: undefined;
+  WriteKudo: { recipientId?: string; recipientName?: string } | undefined;
   KudosFeed: undefined;
   KudosProfile: { sunnerId: string };
   AccessDenied: undefined;

@@ -118,6 +118,8 @@ export interface Translations {
   'profile.icon_collection': string;
   'profile.filter_received': string;
   'profile.filter_sent': string;
+  'profile.send_kudo_cta': string;
+  'profile.received_count': string;
 }
 
 export type TranslationKey = keyof Translations;

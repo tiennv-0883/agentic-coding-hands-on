@@ -121,6 +121,8 @@ export const translations: Record<Language, Translations> = {
     'profile.icon_collection': 'Bộ sưu tập icon của tôi',
     'profile.filter_received': 'Đã nhận',
     'profile.filter_sent': 'Đã gửi',
+    'profile.send_kudo_cta': 'Gửi lời cảm ơn và ghi nhận tới {name}',
+    'profile.received_count': 'Đã nhận {count} kudos',
   },
   EN: {
     'login.description': 'Start your journey with SAA 2025.\nLog in to explore!',
@@ -235,5 +237,7 @@ export const translations: Record<Language, Translations> = {
     'profile.icon_collection': 'My icon collection',
     'profile.filter_received': 'Received',
     'profile.filter_sent': 'Sent',
+    'profile.send_kudo_cta': 'Send appreciation and recognition to {name}',
+    'profile.received_count': 'Received {count} kudos',
   },
 };

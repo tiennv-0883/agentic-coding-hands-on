@@ -6,6 +6,7 @@ import { PlaceholderScreen } from '../screens/placeholder/placeholder-screen';
 import { WriteKudoScreen } from '../screens/kudos/write-kudo/write-kudo-screen';
 import { SearchScreen } from '../screens/kudos/search';
 import { AwardDetailScreen } from '../screens/awards';
+import { OtherProfileScreen } from '../screens/profile';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -37,9 +38,7 @@ export function AppStack(): React.JSX.Element {
       <Stack.Screen name="KudosFeed">
         {() => <PlaceholderScreen title="Kudos Feed" />}
       </Stack.Screen>
-      <Stack.Screen name="KudosProfile">
-        {() => <PlaceholderScreen title="Profile" />}
-      </Stack.Screen>
+      <Stack.Screen name="KudosProfile" component={OtherProfileScreen} />
       <Stack.Screen name="AccessDenied" component={AccessDeniedScreen} />
     </Stack.Navigator>
   );

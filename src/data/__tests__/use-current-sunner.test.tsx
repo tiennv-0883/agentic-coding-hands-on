@@ -117,6 +117,7 @@ describe('useCurrentSunner', () => {
         roleCode: 'SWE',
         avatarUrl: 'https://example.com/avatar.jpg',
         badge: 'Rising Hero',
+        kudosReceivedCount: 25,
       });
     });
 
@@ -156,6 +157,7 @@ describe('useCurrentSunner', () => {
         roleCode: '',
         avatarUrl: null,
         badge: undefined,
+        kudosReceivedCount: 10,
       });
     });
   });

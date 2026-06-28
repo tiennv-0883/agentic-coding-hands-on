@@ -21,15 +21,18 @@ const KUDO_SELECT = `id, sender_id, receiver_id, title, body, is_anonymous, anon
    kudo_hashtags(hashtag_id, hashtags(tag))`;
 
 /**
- * Fetch the current user's kudos, filtered by mode:
- *  - received → kudos where receiver is the current sunner
- *  - sent     → kudos where sender is the current sunner
- * Returns [] when the user has no sunners row.
+ * Fetch a specific sunner's kudos, filtered by mode:
+ *  - received → kudos where the sunner is the receiver
+ *  - sent     → kudos where the sunner is the sender
+ * `likedBySunnerId` (the current user's sunner id) drives the heart state.
  */
-export async function fetchMyKudos(mode: MyKudosMode): Promise<KudosView[]> {
-  const currentSunnerId = await getCurrentSunnerId();
-  if (!currentSunnerId) return [];
-
+export async function fetchKudosForSunner(
+  sunnerId: string,
+  mode: MyKudosMode,
+  /** Current user's sunner id for heart state. When omitted it is resolved
+   *  via getCurrentSunnerId (pass it in to avoid a redundant auth round-trip). */
+  likedBySunnerId?: string | null,
+): Promise<KudosView[]> {
   const column = mode === 'received' ? 'receiver_id' : 'sender_id';
 
   const { data, error } = await supabase
@@ -37,14 +40,27 @@ export async function fetchMyKudos(mode: MyKudosMode): Promise<KudosView[]> {
     .select(KUDO_SELECT)
     .is('deleted_at', null)
     .eq('status', 'active')
-    .eq(column, currentSunnerId)
+    .eq(column, sunnerId)
     .order('created_at', { ascending: false })
     .limit(MAX_PROFILE_KUDOS);
 
   if (error) throw error;
 
   const rows = (data ?? []) as unknown as RawKudoRow[];
+  const currentSunnerId =
+    likedBySunnerId === undefined ? await getCurrentSunnerId() : likedBySunnerId;
   const likedIds = await getLikedKudoIds(rows.map(r => r.id));
 
   return rows.map(row => mapKudoToView(row, currentSunnerId, likedIds));
+}
+
+/**
+ * Fetch the current user's kudos (received/sent). Thin wrapper over
+ * fetchKudosForSunner resolving the authenticated sunner id first.
+ * Returns [] when the user has no sunners row.
+ */
+export async function fetchMyKudos(mode: MyKudosMode): Promise<KudosView[]> {
+  const currentSunnerId = await getCurrentSunnerId();
+  if (!currentSunnerId) return [];
+  return fetchKudosForSunner(currentSunnerId, mode, currentSunnerId);
 }

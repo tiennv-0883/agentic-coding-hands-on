@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useCreateKudo } from '../../../data/use-create-kudo';
 import { useSearchSunners } from '../../../data/use-search-sunners';
@@ -89,12 +89,21 @@ export interface WriteKudoFormActions {
 
 export function useWriteKudoForm(): WriteKudoFormState & WriteKudoFormActions {
   const navigation = useNavigation<AppStackNavigationProp<'WriteKudo'>>();
+  const route = useRoute();
+  const prefill = route.params as
+    | { recipientId?: string; recipientName?: string }
+    | undefined;
   const { showToast } = useToast();
   const { submitAsync } = useCreateKudo();
   const { hashtags } = useKudosFiltersData();
 
   // ── Form state ──────────────────────────────────────────────────────────────
-  const [recipient, setRecipient] = useState<Recipient | null>(null);
+  // Recipient may be prefilled when opened from a sunner's profile ("send kudo to X").
+  const [recipient, setRecipient] = useState<Recipient | null>(
+    prefill?.recipientId && prefill?.recipientName
+      ? { id: prefill.recipientId, name: prefill.recipientName }
+      : null,
+  );
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [selection, setSelection] = useState<{ start: number; end: number }>({ start: 0, end: 0 });
@@ -106,7 +115,9 @@ export function useWriteKudoForm(): WriteKudoFormState & WriteKudoFormActions {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // ── Combobox / dropdown state ────────────────────────────────────────────────
-  const [recipientQuery, setRecipientQueryRaw] = useState('');
+  const [recipientQuery, setRecipientQueryRaw] = useState(
+    prefill?.recipientName ?? '',
+  );
   const [dropdownFocused, setDropdownFocused] = useState(false);
   const [hashtagModalVisible, setHashtagModalVisible] = useState(false);
 

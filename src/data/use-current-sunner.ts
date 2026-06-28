@@ -15,6 +15,26 @@ export interface CurrentSunnerProfile {
   avatarUrl: string | null;
   /** "Legend Hero" | "Rising Hero" | undefined — derived from received count. */
   badge?: string;
+  /** Total kudos received (authoritative count; not capped by any list limit). */
+  kudosReceivedCount?: number;
+}
+
+/** Columns selected for a sunner profile (own or other). */
+export const SUNNER_PROFILE_SELECT =
+  'id, full_name, role_code, avatar_url, kudos_received_count';
+
+/** Map a raw sunners row → CurrentSunnerProfile (shared by own + other profile). */
+export function mapSunnerRowToProfile(
+  data: Record<string, unknown>,
+): CurrentSunnerProfile {
+  return {
+    id: data.id as string,
+    fullName: (data.full_name as string) ?? '',
+    roleCode: (data.role_code as string | null) ?? '',
+    avatarUrl: (data.avatar_url as string | null) ?? null,
+    badge: toBadgeLabel((data.kudos_received_count as number) ?? 0),
+    kudosReceivedCount: (data.kudos_received_count as number) ?? 0,
+  };
 }
 
 async function fetchCurrentSunner(): Promise<CurrentSunnerProfile | null> {
@@ -25,20 +45,14 @@ async function fetchCurrentSunner(): Promise<CurrentSunnerProfile | null> {
 
   const { data, error } = await supabase
     .from('sunners')
-    .select('id, full_name, role_code, avatar_url, kudos_received_count')
+    .select(SUNNER_PROFILE_SELECT)
     .eq('auth_user_id', user.id)
     .maybeSingle();
 
   if (error) throw error;
   if (!data) return null;
 
-  return {
-    id: data.id as string,
-    fullName: (data.full_name as string) ?? '',
-    roleCode: (data.role_code as string | null) ?? '',
-    avatarUrl: (data.avatar_url as string | null) ?? null,
-    badge: toBadgeLabel((data.kudos_received_count as number) ?? 0),
-  };
+  return mapSunnerRowToProfile(data);
 }
 
 export interface UseCurrentSunnerResult {

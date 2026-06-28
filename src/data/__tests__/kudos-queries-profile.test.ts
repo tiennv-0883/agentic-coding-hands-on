@@ -1,9 +1,9 @@
 /**
- * Tests for fetchMyKudos query function.
- * Covers: returns [] when no current sunner; filters by receiver_id (mode='received')
- * or sender_id (mode='sent'); maps rows via mapKudoToView.
+ * Tests for kudos-queries-profile module.
+ * Covers: fetchKudosForSunner (mode: received/sent, limit 20, maps via mapKudoToView);
+ * fetchMyKudos (wraps fetchKudosForSunner with getCurrentSunnerId, returns [] when null).
  */
-import { fetchMyKudos } from '../kudos-queries-profile';
+import { fetchKudosForSunner, fetchMyKudos } from '../kudos-queries-profile';
 import * as kudosHelpersModule from '../kudos-helpers';
 import * as kudosMapModule from '../kudos-map';
 
@@ -28,6 +28,145 @@ const mockSupabase = supabase as jest.Mocked<any>;
 const mockGetCurrentSunnerId = kudosHelpersModule.getCurrentSunnerId as jest.Mock;
 const mockGetLikedKudoIds = kudosHelpersModule.getLikedKudoIds as jest.Mock;
 const mockMapKudoToView = kudosMapModule.mapKudoToView as jest.Mock;
+
+describe('fetchKudosForSunner', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('received mode', () => {
+    it('filters by receiver_id when mode is "received"', async () => {
+      mockGetCurrentSunnerId.mockResolvedValue('current-user');
+      mockGetLikedKudoIds.mockResolvedValue(new Set<string>());
+
+      const mockEq = jest.fn().mockReturnThis();
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        is: jest.fn().mockReturnThis(),
+        eq: mockEq,
+        order: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue({
+          data: [],
+          error: null,
+        }),
+      });
+
+      await fetchKudosForSunner('sunner-123', 'received');
+
+      expect(mockEq).toHaveBeenCalledWith('receiver_id', 'sunner-123');
+    });
+  });
+
+  describe('sent mode', () => {
+    it('filters by sender_id when mode is "sent"', async () => {
+      mockGetCurrentSunnerId.mockResolvedValue('current-user');
+      mockGetLikedKudoIds.mockResolvedValue(new Set<string>());
+
+      const mockEq = jest.fn().mockReturnThis();
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        is: jest.fn().mockReturnThis(),
+        eq: mockEq,
+        order: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue({
+          data: [],
+          error: null,
+        }),
+      });
+
+      await fetchKudosForSunner('sunner-456', 'sent');
+
+      expect(mockEq).toHaveBeenCalledWith('sender_id', 'sunner-456');
+    });
+  });
+
+  describe('query filters', () => {
+    it('excludes deleted kudos (deleted_at IS NULL)', async () => {
+      mockGetCurrentSunnerId.mockResolvedValue('user-id');
+      mockGetLikedKudoIds.mockResolvedValue(new Set<string>());
+
+      const mockIs = jest.fn().mockReturnThis();
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        is: mockIs,
+        eq: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue({
+          data: [],
+          error: null,
+        }),
+      });
+
+      await fetchKudosForSunner('sunner-789', 'received');
+
+      expect(mockIs).toHaveBeenCalledWith('deleted_at', null);
+    });
+
+    it('filters by active status', async () => {
+      mockGetCurrentSunnerId.mockResolvedValue('user-id');
+      mockGetLikedKudoIds.mockResolvedValue(new Set<string>());
+
+      const mockEq = jest.fn().mockReturnThis();
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        is: jest.fn().mockReturnThis(),
+        eq: mockEq,
+        order: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue({
+          data: [],
+          error: null,
+        }),
+      });
+
+      await fetchKudosForSunner('sunner-abc', 'received');
+
+      expect(mockEq).toHaveBeenCalledWith('status', 'active');
+    });
+
+    it('orders by created_at descending', async () => {
+      mockGetCurrentSunnerId.mockResolvedValue('user-id');
+      mockGetLikedKudoIds.mockResolvedValue(new Set<string>());
+
+      const mockOrder = jest.fn().mockReturnThis();
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        is: jest.fn().mockReturnThis(),
+        eq: jest.fn().mockReturnThis(),
+        order: mockOrder,
+        limit: jest.fn().mockResolvedValue({
+          data: [],
+          error: null,
+        }),
+      });
+
+      await fetchKudosForSunner('sunner-xyz', 'received');
+
+      expect(mockOrder).toHaveBeenCalledWith('created_at', { ascending: false });
+    });
+
+    it('limits results to 20', async () => {
+      mockGetCurrentSunnerId.mockResolvedValue('user-id');
+      mockGetLikedKudoIds.mockResolvedValue(new Set<string>());
+
+      const mockLimit = jest.fn().mockResolvedValue({
+        data: [],
+        error: null,
+      });
+
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        is: jest.fn().mockReturnThis(),
+        eq: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
+        limit: mockLimit,
+      });
+
+      await fetchKudosForSunner('sunner-def', 'received');
+
+      expect(mockLimit).toHaveBeenCalledWith(20);
+    });
+  });
+});
 
 describe('fetchMyKudos', () => {
   beforeEach(() => {

@@ -63,14 +63,14 @@ AppStack (NativeStack)
     ├── Awards     → AwardDetailScreen     label "Awards"   (defaults to first award)
     ├── Kudos      → KudosScreen          label "Kudos"
     └── Profile    → ProfileScreen        label "Profile"
-├── KudosProfile    → KudosProfileScreen  (stack destination, over tab bar)
+├── KudosProfile    → OtherProfileScreen   (stack destination — view another sunner's profile, received kudos, send-kudo CTA)
 ├── Search          → SearchScreen         (stack destination, over tab bar — sunner search)
 ├── Notifications   → PlaceholderScreen
 ├── AwardDetail     → AwardDetailScreen    (stack destination, over tab bar — preselected awardId)
 ├── AwardsOverview  → PlaceholderScreen
 ├── KudosOverview   → PlaceholderScreen
 ├── KudosDetail     → PlaceholderScreen
-├── WriteKudo       → WriteKudoScreen      (real — compose kudo form)
+├── WriteKudo       → WriteKudoScreen      (real — compose kudo form; accepts optional { recipientId, recipientName } to prefill recipient)
 ├── KudosFeed       → PlaceholderScreen
 └── AccessDenied    → AccessDeniedScreen
 ```
@@ -162,7 +162,7 @@ src/data/
 ├── kudos-types.ts            — Sunner, Department, Hashtag, Kudo, KudoHeart, etc. row types
 ├── queries.ts                — fetchAwards(), fetchFeatureFlagEnabled(), fetchUnreadNotificationCount()
 ├── kudos-queries.ts          — fetchKudosFeed(), fetchHashtags(), fetchKudosStats(), etc.
-├── query-keys.ts             — stable react-query key factory
+├── query-keys.ts             — stable react-query key factory (includes: currentSunner, myKudos, sunnerProfile, sunnerKudos, recentSearches, sunnerSearchPaged, …)
 ├── use-awards.ts             — useAwards() → { awards, isLoading, isError, isEmpty, refetch }
 ├── use-award-detail.ts       — useAwardDetail(awardId?) → selected award for AwardDetailScreen
 ├── use-kudos-flag.ts         — useKudosFlag() → { isKudosEnabled, isLoading, isError }
@@ -179,8 +179,9 @@ src/data/
 ├── recent-searches.ts        — fetchRecentSearches(), upsertRecentSearch(), deleteRecentSearch() Supabase calls
 ├── use-recent-searches.ts    — useRecentSearches(), useRecordRecentSearch(), useRemoveRecentSearch() hooks (backed by recent_searches table)
 ├── use-current-sunner.ts     — useCurrentSunner() → current user's Sunner row + badge label (via toBadgeLabel)
-├── kudos-queries-profile.ts  — fetchMyKudos(mode) → received/sent kudos for the current user
-├── use-my-kudos.ts           — useMyKudos(mode) → paginated received/sent kudos list for Profile screen
+├── kudos-queries-profile.ts  — fetchMyKudos(mode) → received/sent kudos for the current user; fetchKudosForSunner(sunnerId, mode) → kudos for any sunner
+├── use-my-kudos.ts           — useMyKudos(mode) → paginated received/sent kudos list for Profile screen; useSunnerKudos(sunnerId, mode) → paginated kudos for OtherProfileScreen
+├── use-sunner-profile.ts     — useSunnerProfile(sunnerId) → any sunner's row via fetchSunnerById; SunnerProfile type (alias of CurrentSunnerProfile + optional kudosReceivedCount)
 ├── use-create-kudo.ts        — useCreateKudo() → mutation: upload images → insert kudo + hashtags
 ├── write-kudo-validation.ts  — form validation rules for the compose screen
 ├── markdown-format.ts        — markdown utility helpers

@@ -17,24 +17,20 @@ const GIFT_ICON = require('../../../assets/kudos/ic-gift.png');
 interface SecretBoxDisplayProps {
   unopened: number;
   isOpening: boolean;
-  /** Last revealed reward name — when set, the box shows the in-place reveal. */
-  reward: string | null;
   onOpen: () => void;
 }
 
 /**
- * Secret Box main screen body — node 6885:9402 / Standby 6885:9577.
+ * Secret Box main screen body — node 6885:9402.
  * Title + subtitle + a tappable box area + the unopened count. The box area has
- * three in-place states:
+ * two states:
  *   idle     — closed gift (tap to open)
  *   opening  — dimmed gift + spinner + "Đang mở…" ("action bấm mở")
- *   revealed — opened box + the won reward badge floating (Standby)
- * The box stays tappable to open the next box while any remain.
+ * On a successful open the screen swaps to the reward reveal (SecretBoxReward).
  */
 export function SecretBoxDisplay({
   unopened,
   isOpening,
-  reward,
   onOpen,
 }: SecretBoxDisplayProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -44,13 +40,11 @@ export function SecretBoxDisplay({
     <View style={styles.container}>
       <Text style={styles.title}>{t('secret_box.title')}</Text>
       <Text style={styles.subtitle}>
-        {unopened === 0 && !reward
-          ? t('secret_box.empty')
-          : t('secret_box.subtitle')}
+        {unopened === 0 ? t('secret_box.empty') : t('secret_box.subtitle')}
       </Text>
 
       <TouchableOpacity
-        style={[styles.box, unopened === 0 && !reward && styles.boxDisabled]}
+        style={[styles.box, unopened === 0 && styles.boxDisabled]}
         onPress={onOpen}
         disabled={disabled}
         activeOpacity={0.85}
@@ -69,20 +63,6 @@ export function SecretBoxDisplay({
               style={StyleSheet.absoluteFill}
               color="#FFEA9E"
               accessibilityLabel={t('secret_box.opening')}
-            />
-          </View>
-        ) : reward ? (
-          // In-place reveal (Standby): reward badge floats above the opened box
-          <View style={styles.revealed}>
-            <View style={styles.rewardBadge}>
-              <Text style={styles.rewardBadgeText} numberOfLines={3}>
-                {reward}
-              </Text>
-            </View>
-            <Image
-              source={GIFT_ICON}
-              style={[styles.gift, styles.giftOpened]}
-              resizeMode="contain"
             />
           </View>
         ) : (
@@ -155,41 +135,6 @@ const styles = StyleSheet.create({
   },
   giftDim: {
     opacity: 0.35,
-  },
-  // Revealed (Standby) — reward badge above the opened gift
-  revealed: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  giftOpened: {
-    width: 96,
-    height: 96,
-    opacity: 0.6,
-  },
-  rewardBadge: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 2,
-    borderColor: '#FFEA9E',
-    backgroundColor: 'rgba(255,234,158,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    shadowColor: '#FFEA9E',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 18,
-    elevation: 10,
-  },
-  rewardBadgeText: {
-    fontFamily: FONT,
-    fontWeight: '700',
-    fontSize: 14,
-    lineHeight: 18,
-    color: '#FFEA9E',
-    textAlign: 'center',
   },
   countRow: {
     flexDirection: 'row',

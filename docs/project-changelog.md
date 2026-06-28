@@ -2,11 +2,19 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [1.0.3] — 2026-06-28
+
+### Changed
+
+- **Secret Box reveal reverted to congrats screen** — the in-place reveal introduced in [1.0.2] has been reverted. `SecretBoxReward` component is restored; on a successful open the app navigates to a separate congrats screen showing a physical-product placeholder image, reward name, and an "open another" CTA. `SecretBoxScreen` reverts to idle/opening states only (no reward display inline). Hook `useOpenSecretBox` regains `opened`/`remaining`/`onOpenAnother` surface. i18n keys `secret_box.reward_congrats` and `secret_box.open_another` re-added (VN + EN). No new route, schema, RPC, or migration — migration `0015` is unchanged.
+
+---
+
 ## [1.0.2] — 2026-06-28
 
 ### Changed
 
-- **Secret Box in-place reveal** — reward reveal redesigned from a separate congrats screen to an in-place reveal on `SecretBoxScreen`: the gift box opens and the reward badge renders on the same screen without any navigation. `SecretBoxReward` component removed; i18n keys `reward_congrats` and `open_another` removed. `secret_box.opening` key (added in [1.0.1]) remains.
+- **Secret Box in-place reveal** *(superseded by [1.0.3])* — reward reveal redesigned from a separate congrats screen to an in-place reveal on `SecretBoxScreen`: the gift box opens and the reward badge renders on the same screen without any navigation. `SecretBoxReward` component removed; i18n keys `reward_congrats` and `open_another` removed. `secret_box.opening` key (added in [1.0.1]) remains.
 - **Reward pool updated** — migration `0015_secret_box_reward_pool.sql` supersedes `0014`'s reward pool; `open_secret_box()` RPC now draws from SAA icon/badge names: Touch of Light, Revival, Stay Gold, Flow to Horizon, Beyond the Boundary, Root Further. No schema, route, or data-flow change.
 
 ---

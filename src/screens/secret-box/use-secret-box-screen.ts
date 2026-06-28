@@ -1,7 +1,7 @@
 /**
- * State for the Secret Box screen. The reward reveal is in-place (the box opens
- * and the reward shows on the same screen — no separate congrats screen), so we
- * track the last revealed reward + the authoritative remaining count from the RPC.
+ * State for the Secret Box screen. Opening a box reveals a reward on a separate
+ * congrats screen (SecretBoxReward); the box display handles idle/opening. The
+ * RPC's authoritative `remaining` drives the post-open count.
  */
 import { useCallback, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -12,12 +12,16 @@ import { useOpenSecretBox } from '../../data/use-open-secret-box';
 import { useToast } from '../../features/kudos/toast';
 
 export interface UseSecretBoxScreenResult {
-  /** Boxes still unopened — authoritative RPC `remaining` once opened, else stats. */
   unopened: number;
   isOpening: boolean;
-  /** Last revealed reward name, or null before any open this session. */
+  /** True once a box has been opened this session → show the reward reveal. */
+  opened: boolean;
+  /** Last revealed reward name. */
   reward: string | null;
+  /** Authoritative unopened count after the last open (from the RPC). */
+  remaining: number;
   onOpen: () => void;
+  onOpenAnother: () => void;
   onBack: () => void;
 }
 
@@ -28,12 +32,11 @@ export function useSecretBoxScreen(): UseSecretBoxScreenResult {
   const { stats } = usePersonalStats();
   const { openAsync, isOpening } = useOpenSecretBox();
 
+  const [opened, setOpened] = useState(false);
   const [reward, setReward] = useState<string | null>(null);
-  const [remaining, setRemaining] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(0);
 
-  // After an open, the RPC's `remaining` is authoritative (avoids a stale flash
-  // before personal-stats refetches); before any open, fall back to stats.
-  const unopened = remaining ?? stats?.secretBoxUnopened ?? 0;
+  const unopened = stats?.secretBoxUnopened ?? 0;
 
   const onOpen = useCallback(async () => {
     if (isOpening || unopened === 0) return;
@@ -42,13 +45,29 @@ export function useSecretBoxScreen(): UseSecretBoxScreenResult {
       if (result.reward) {
         setReward(result.reward);
         setRemaining(result.remaining);
+        setOpened(true);
       }
     } catch {
       showToast(t('secret_box.error'));
     }
   }, [isOpening, unopened, openAsync, showToast, t]);
 
+  const onOpenAnother = useCallback(() => {
+    setOpened(false);
+    setReward(null);
+    setRemaining(0);
+  }, []);
+
   const onBack = useCallback(() => navigation.goBack(), [navigation]);
 
-  return { unopened, isOpening, reward, onOpen, onBack };
+  return {
+    unopened,
+    isOpening,
+    opened,
+    reward,
+    remaining,
+    onOpen,
+    onOpenAnother,
+    onBack,
+  };
 }

@@ -1,10 +1,11 @@
 /**
  * Tests for useSecretBoxScreen hook.
- * Covers: unopened from usePersonalStats().stats.secretBoxUnopened (0 fallback);
- * onOpen does nothing when isOpening or unopened===0; on a successful open with a reward sets opened=true + reward;
- * onOpenAnother resets opened=false/reward=null; onBack → navigation.goBack().
+ * Covers: unopened from usePersonalStats().stats.secretBoxUnopened (0 fallback)
+ * or from RPC remaining after open; onOpen guards (unopened===0 or isOpening);
+ * onOpen success sets reward + updates unopened via remaining; onOpen failure
+ * shows toast; onBack → navigation.goBack().
  */
-import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { renderHook, act } from '@testing-library/react-native';
 import { useSecretBoxScreen, type UseSecretBoxScreenResult } from '../use-secret-box-screen';
 
 jest.mock('@react-navigation/native', () => ({
@@ -23,18 +24,19 @@ jest.mock('../../../i18n/i18n-context', () => ({
   useTranslation: jest.fn(() => ({ t: (key: string) => key })),
 }));
 
-const mockShowToast = jest.fn();
 jest.mock('../../../features/kudos/toast', () => ({
-  useToast: jest.fn(() => ({ showToast: mockShowToast })),
+  useToast: jest.fn(() => ({ showToast: jest.fn() })),
 }));
 
 import { useNavigation } from '@react-navigation/native';
 import { usePersonalStats } from '../../../data/use-personal-stats';
 import { useOpenSecretBox } from '../../../data/use-open-secret-box';
+import { useToast } from '../../../features/kudos/toast';
 
 const mockUseNavigation = useNavigation as jest.Mock;
 const mockUsePersonalStats = usePersonalStats as jest.Mock;
 const mockUseOpenSecretBox = useOpenSecretBox as jest.Mock;
+const mockUseToast = useToast as jest.Mock;
 
 describe('useSecretBoxScreen', () => {
   const mockNavigation = {
@@ -42,6 +44,7 @@ describe('useSecretBoxScreen', () => {
   };
 
   const mockOpenAsync = jest.fn();
+  const mockShowToast = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -63,6 +66,10 @@ describe('useSecretBoxScreen', () => {
     mockUseOpenSecretBox.mockReturnValue({
       openAsync: mockOpenAsync,
       isOpening: false,
+    });
+
+    mockUseToast.mockReturnValue({
+      showToast: mockShowToast,
     });
   });
 
@@ -114,12 +121,6 @@ describe('useSecretBoxScreen', () => {
       expect(result.current.isOpening).toBe(true);
     });
 
-    it('exposes opened as false initially', async () => {
-      const { result } = await renderHook(() => useSecretBoxScreen());
-
-      expect(result.current.opened).toBe(false);
-    });
-
     it('exposes reward as null initially', async () => {
       const { result } = await renderHook(() => useSecretBoxScreen());
 
@@ -128,7 +129,7 @@ describe('useSecretBoxScreen', () => {
   });
 
   describe('onOpen callback', () => {
-    it('calls openAsync and sets opened=true + reward when success', async () => {
+    it('calls openAsync and sets reward + updates unopened when success', async () => {
       mockOpenAsync.mockResolvedValue({
         reward: 'Golden Badge',
         remaining: 3,
@@ -136,13 +137,16 @@ describe('useSecretBoxScreen', () => {
 
       const { result } = await renderHook(() => useSecretBoxScreen());
 
+      expect(result.current.reward).toBeNull();
+      expect(result.current.unopened).toBe(4);
+
       await act(async () => {
         await result.current.onOpen();
       });
 
       expect(mockOpenAsync).toHaveBeenCalled();
-      expect(result.current.opened).toBe(true);
       expect(result.current.reward).toBe('Golden Badge');
+      expect(result.current.unopened).toBe(3);
     });
 
     it('does NOT call openAsync when unopened === 0', async () => {
@@ -165,7 +169,6 @@ describe('useSecretBoxScreen', () => {
       });
 
       expect(mockOpenAsync).not.toHaveBeenCalled();
-      expect(result.current.opened).toBe(false);
       expect(result.current.reward).toBeNull();
     });
 
@@ -182,13 +185,13 @@ describe('useSecretBoxScreen', () => {
       });
 
       expect(mockOpenAsync).not.toHaveBeenCalled();
-      expect(result.current.opened).toBe(false);
+      expect(result.current.reward).toBeNull();
     });
 
-    it('does not set opened when reward is null', async () => {
+    it('does not set reward when result.reward is null', async () => {
       mockOpenAsync.mockResolvedValue({
         reward: null,
-        remaining: 0,
+        remaining: 2,
       });
 
       const { result } = await renderHook(() => useSecretBoxScreen());
@@ -197,11 +200,11 @@ describe('useSecretBoxScreen', () => {
         await result.current.onOpen();
       });
 
-      expect(result.current.opened).toBe(false);
       expect(result.current.reward).toBeNull();
+      expect(result.current.unopened).toBe(4);
     });
 
-    it('updates unopened count reactively when stats change', async () => {
+    it('updates unopened count reactively when stats change (before any open)', async () => {
       const { result, rerender } = await renderHook(() => useSecretBoxScreen());
 
       expect(result.current.unopened).toBe(4);
@@ -225,8 +228,24 @@ describe('useSecretBoxScreen', () => {
       expect(result.current.unopened).toBe(2);
     });
 
+    it('updates unopened from RPC remaining (overrides stats after open)', async () => {
+      mockOpenAsync.mockResolvedValue({
+        reward: 'Silver Medal',
+        remaining: 2,
+      });
+
+      const { result } = await renderHook(() => useSecretBoxScreen());
+
+      expect(result.current.unopened).toBe(4);
+
+      await act(async () => {
+        await result.current.onOpen();
+      });
+
+      expect(result.current.unopened).toBe(2);
+    });
+
     it('shows an error toast when openAsync fails (does not throw)', async () => {
-      mockShowToast.mockClear();
       mockOpenAsync.mockRejectedValue(new Error('Network error'));
 
       const { result } = await renderHook(() => useSecretBoxScreen());
@@ -236,88 +255,10 @@ describe('useSecretBoxScreen', () => {
       });
 
       expect(mockShowToast).toHaveBeenCalledWith('secret_box.error');
-      expect(result.current.opened).toBe(false);
-    });
-  });
-
-  describe('onOpenAnother callback', () => {
-    it('resets opened to false', async () => {
-      mockOpenAsync.mockResolvedValue({
-        reward: 'Silver Medal',
-        remaining: 2,
-      });
-
-      const { result } = await renderHook(() => useSecretBoxScreen());
-
-      // First, open a box
-      await act(async () => {
-        await result.current.onOpen();
-      });
-
-      expect(result.current.opened).toBe(true);
-
-      // Then open another
-      await act(async () => {
-        result.current.onOpenAnother();
-      });
-
-      expect(result.current.opened).toBe(false);
-    });
-
-    it('resets reward to null', async () => {
-      mockOpenAsync.mockResolvedValue({
-        reward: 'Bronze Trophy',
-        remaining: 1,
-      });
-
-      const { result } = await renderHook(() => useSecretBoxScreen());
-
-      await act(async () => {
-        await result.current.onOpen();
-      });
-
-      expect(result.current.reward).toBe('Bronze Trophy');
-
-      await act(async () => {
-        result.current.onOpenAnother();
-      });
-
       expect(result.current.reward).toBeNull();
     });
-
-    it('can be called multiple times in sequence', async () => {
-      mockOpenAsync.mockResolvedValue({
-        reward: 'Crown',
-        remaining: 5,
-      });
-
-      const { result } = await renderHook(() => useSecretBoxScreen());
-
-      await act(async () => {
-        await result.current.onOpen();
-      });
-
-      expect(result.current.opened).toBe(true);
-
-      await act(async () => {
-        result.current.onOpenAnother();
-      });
-
-      expect(result.current.opened).toBe(false);
-
-      await act(async () => {
-        await result.current.onOpen();
-      });
-
-      expect(result.current.opened).toBe(true);
-
-      await act(async () => {
-        result.current.onOpenAnother();
-      });
-
-      expect(result.current.opened).toBe(false);
-    });
   });
+
 
   describe('onBack callback', () => {
     it('calls navigation.goBack()', async () => {
@@ -342,7 +283,7 @@ describe('useSecretBoxScreen', () => {
         await result.current.onOpen();
       });
 
-      expect(result.current.opened).toBe(true);
+      expect(result.current.reward).toBe('Shield');
 
       await act(async () => {
         result.current.onBack();
@@ -353,9 +294,7 @@ describe('useSecretBoxScreen', () => {
   });
 
   describe('state transitions', () => {
-    it('correct state flow: initial → opening → opened → resetForAnother → opening again', async () => {
-      const states: UseSecretBoxScreenResult[] = [];
-
+    it('correct state flow: initial → unopened=4 + reward=null → open → unopened=2 + reward set', async () => {
       mockOpenAsync.mockResolvedValue({
         reward: 'Treasure',
         remaining: 2,
@@ -363,50 +302,26 @@ describe('useSecretBoxScreen', () => {
 
       const { result } = await renderHook(() => useSecretBoxScreen());
 
-      // Initial state
-      states.push({ ...result.current });
+      expect(result.current.unopened).toBe(4);
+      expect(result.current.reward).toBeNull();
 
-      // Open first box
       await act(async () => {
         await result.current.onOpen();
       });
-      states.push({ ...result.current });
 
-      // Reset for another
-      await act(async () => {
-        result.current.onOpenAnother();
-      });
-      states.push({ ...result.current });
-
-      // Open another
-      await act(async () => {
-        await result.current.onOpen();
-      });
-      states.push({ ...result.current });
-
-      // Verify state progression
-      expect(states[0].opened).toBe(false);
-      expect(states[0].reward).toBeNull();
-
-      expect(states[1].opened).toBe(true);
-      expect(states[1].reward).toBe('Treasure');
-
-      expect(states[2].opened).toBe(false);
-      expect(states[2].reward).toBeNull();
-
-      expect(states[3].opened).toBe(true);
-      expect(states[3].reward).toBe('Treasure');
+      expect(result.current.unopened).toBe(2);
+      expect(result.current.reward).toBe('Treasure');
     });
 
-    it('can call onOpenAnother on initial state (no-op)', async () => {
-      const { result } = await renderHook(() => useSecretBoxScreen());
-
-      await act(async () => {
-        result.current.onOpenAnother();
+    it('isOpening flag tracks RPC state', async () => {
+      mockUseOpenSecretBox.mockReturnValue({
+        openAsync: mockOpenAsync,
+        isOpening: false,
       });
 
-      expect(result.current.opened).toBe(false);
-      expect(result.current.reward).toBeNull();
+      const { result } = await renderHook(() => useSecretBoxScreen());
+
+      expect(result.current.isOpening).toBe(false);
     });
   });
 });

@@ -148,7 +148,7 @@ Apply instructions: `supabase/README.md`.
 - `toggle_heart(kudo_id uuid)` — inserts or deletes the calling user's heart on a kudo (upsert/delete pattern); returns the new heart count.
 - `open_secret_box()` — `SECURITY DEFINER`; opens the calling user's oldest unopened box, assigns a random reward from a 6-name pool, sets `secret_boxes.reward` and `opened_at`, returns `jsonb { reward text, remaining int }`.
 
-Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`, `0014_secret_box_open.sql`.
+Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`, `0014_secret_box_open.sql`, `0015_secret_box_reward_pool.sql` (supersedes 0014's reward pool with SAA badge names).
 
 ### Storage
 

@@ -1,7 +1,7 @@
 /**
- * State for the Secret Box screen: the unopened count (from personal stats),
- * the open mutation, and a local idle→opened view phase carrying the revealed
- * reward.
+ * State for the Secret Box screen. The reward reveal is in-place (the box opens
+ * and the reward shows on the same screen — no separate congrats screen), so we
+ * track the last revealed reward + the authoritative remaining count from the RPC.
  */
 import { useCallback, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -12,14 +12,12 @@ import { useOpenSecretBox } from '../../data/use-open-secret-box';
 import { useToast } from '../../features/kudos/toast';
 
 export interface UseSecretBoxScreenResult {
+  /** Boxes still unopened — authoritative RPC `remaining` once opened, else stats. */
   unopened: number;
   isOpening: boolean;
-  opened: boolean;
+  /** Last revealed reward name, or null before any open this session. */
   reward: string | null;
-  /** Unopened boxes remaining after the last open (authoritative from the RPC). */
-  remaining: number;
   onOpen: () => void;
-  onOpenAnother: () => void;
   onBack: () => void;
 }
 
@@ -30,11 +28,12 @@ export function useSecretBoxScreen(): UseSecretBoxScreenResult {
   const { stats } = usePersonalStats();
   const { openAsync, isOpening } = useOpenSecretBox();
 
-  const [opened, setOpened] = useState(false);
   const [reward, setReward] = useState<string | null>(null);
-  const [remaining, setRemaining] = useState(0);
+  const [remaining, setRemaining] = useState<number | null>(null);
 
-  const unopened = stats?.secretBoxUnopened ?? 0;
+  // After an open, the RPC's `remaining` is authoritative (avoids a stale flash
+  // before personal-stats refetches); before any open, fall back to stats.
+  const unopened = remaining ?? stats?.secretBoxUnopened ?? 0;
 
   const onOpen = useCallback(async () => {
     if (isOpening || unopened === 0) return;
@@ -42,32 +41,14 @@ export function useSecretBoxScreen(): UseSecretBoxScreenResult {
       const result = await openAsync();
       if (result.reward) {
         setReward(result.reward);
-        // Authoritative post-open count from the RPC (avoids a stale flash
-        // before the personal-stats query refetches).
         setRemaining(result.remaining);
-        setOpened(true);
       }
     } catch {
       showToast(t('secret_box.error'));
     }
   }, [isOpening, unopened, openAsync, showToast, t]);
 
-  const onOpenAnother = useCallback(() => {
-    setOpened(false);
-    setReward(null);
-    setRemaining(0);
-  }, []);
-
   const onBack = useCallback(() => navigation.goBack(), [navigation]);
 
-  return {
-    unopened,
-    isOpening,
-    opened,
-    reward,
-    remaining,
-    onOpen,
-    onOpenAnother,
-    onBack,
-  };
+  return { unopened, isOpening, reward, onOpen, onBack };
 }

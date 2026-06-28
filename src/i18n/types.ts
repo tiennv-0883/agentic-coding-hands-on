@@ -125,8 +125,6 @@ export interface Translations {
   'secret_box.subtitle': string;
   'secret_box.empty': string;
   'secret_box.unopened_label': string;
-  'secret_box.reward_congrats': string;
-  'secret_box.open_another': string;
   'secret_box.opening': string;
   'secret_box.error': string;
 }

@@ -10,23 +10,31 @@ import {
 import { useTranslation } from '../../../i18n/i18n-context';
 
 const FONT = 'Montserrat';
-// Placeholder box graphic — the rich gift artwork is not exported from MoMorph
-// yet; use the gift icon enlarged on a gold-glow podium card. Hand-export later.
+// Placeholder gift graphic — the rich box/reward artwork is not exported from
+// MoMorph yet; hand-export later.
 const GIFT_ICON = require('../../../assets/kudos/ic-gift.png');
 
 interface SecretBoxDisplayProps {
   unopened: number;
   isOpening: boolean;
+  /** Last revealed reward name — when set, the box shows the in-place reveal. */
+  reward: string | null;
   onOpen: () => void;
 }
 
 /**
- * Idle state — node 6885:9402. Title + subtitle + tappable gift box + the
- * unopened count. The box is disabled when there are no unopened boxes left.
+ * Secret Box main screen body — node 6885:9402 / Standby 6885:9577.
+ * Title + subtitle + a tappable box area + the unopened count. The box area has
+ * three in-place states:
+ *   idle     — closed gift (tap to open)
+ *   opening  — dimmed gift + spinner + "Đang mở…" ("action bấm mở")
+ *   revealed — opened box + the won reward badge floating (Standby)
+ * The box stays tappable to open the next box while any remain.
  */
 export function SecretBoxDisplay({
   unopened,
   isOpening,
+  reward,
   onOpen,
 }: SecretBoxDisplayProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -36,11 +44,13 @@ export function SecretBoxDisplay({
     <View style={styles.container}>
       <Text style={styles.title}>{t('secret_box.title')}</Text>
       <Text style={styles.subtitle}>
-        {unopened === 0 ? t('secret_box.empty') : t('secret_box.subtitle')}
+        {unopened === 0 && !reward
+          ? t('secret_box.empty')
+          : t('secret_box.subtitle')}
       </Text>
 
       <TouchableOpacity
-        style={[styles.box, unopened === 0 && styles.boxDisabled]}
+        style={[styles.box, unopened === 0 && !reward && styles.boxDisabled]}
         onPress={onOpen}
         disabled={disabled}
         activeOpacity={0.85}
@@ -48,22 +58,32 @@ export function SecretBoxDisplay({
         accessibilityState={{ disabled }}
         accessibilityLabel={t('secret_box.subtitle')}>
         {isOpening ? (
-          // "action bấm mở" — the press/opening transition: box stays visible
-          // (dimmed) with a spinner + "đang mở" label until the reward reveals.
-          <View style={styles.opening}>
-            <View style={styles.openingGiftWrap}>
-              <Image
-                source={GIFT_ICON}
-                style={[styles.gift, styles.giftOpening]}
-                resizeMode="contain"
-              />
-              <ActivityIndicator
-                style={StyleSheet.absoluteFill}
-                color="#FFEA9E"
-                accessibilityLabel={t('secret_box.opening')}
-              />
+          // Opening transition ("action bấm mở")
+          <View style={styles.openingGiftWrap}>
+            <Image
+              source={GIFT_ICON}
+              style={[styles.gift, styles.giftDim]}
+              resizeMode="contain"
+            />
+            <ActivityIndicator
+              style={StyleSheet.absoluteFill}
+              color="#FFEA9E"
+              accessibilityLabel={t('secret_box.opening')}
+            />
+          </View>
+        ) : reward ? (
+          // In-place reveal (Standby): reward badge floats above the opened box
+          <View style={styles.revealed}>
+            <View style={styles.rewardBadge}>
+              <Text style={styles.rewardBadgeText} numberOfLines={3}>
+                {reward}
+              </Text>
             </View>
-            <Text style={styles.openingLabel}>{t('secret_box.opening')}</Text>
+            <Image
+              source={GIFT_ICON}
+              style={[styles.gift, styles.giftOpened]}
+              resizeMode="contain"
+            />
           </View>
         ) : (
           <Image source={GIFT_ICON} style={styles.gift} resizeMode="contain" />
@@ -102,7 +122,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'center',
   },
-  // Box "podium" card — gold-glow border, dark fill, large gift icon
   box: {
     width: 280,
     height: 280,
@@ -127,28 +146,50 @@ const styles = StyleSheet.create({
     height: 120,
     tintColor: '#FFEA9E',
   },
-  // Opening transition — gift dimmed behind the spinner + label
-  opening: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  // Sized wrapper so the absoluteFill spinner centers over the dimmed gift
+  // Opening transition — sized wrapper centers the absolute spinner over the gift
   openingGiftWrap: {
     width: 120,
     height: 120,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  giftOpening: {
+  giftDim: {
     opacity: 0.35,
   },
-  openingLabel: {
+  // Revealed (Standby) — reward badge above the opened gift
+  revealed: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  giftOpened: {
+    width: 96,
+    height: 96,
+    opacity: 0.6,
+  },
+  rewardBadge: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 2,
+    borderColor: '#FFEA9E',
+    backgroundColor: 'rgba(255,234,158,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    shadowColor: '#FFEA9E',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.7,
+    shadowRadius: 18,
+    elevation: 10,
+  },
+  rewardBadgeText: {
     fontFamily: FONT,
-    fontWeight: '500',
+    fontWeight: '700',
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 18,
     color: '#FFEA9E',
+    textAlign: 'center',
   },
   countRow: {
     flexDirection: 'row',

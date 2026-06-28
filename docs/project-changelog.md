@@ -2,6 +2,15 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [1.0.2] — 2026-06-28
+
+### Changed
+
+- **Secret Box in-place reveal** — reward reveal redesigned from a separate congrats screen to an in-place reveal on `SecretBoxScreen`: the gift box opens and the reward badge renders on the same screen without any navigation. `SecretBoxReward` component removed; i18n keys `reward_congrats` and `open_another` removed. `secret_box.opening` key (added in [1.0.1]) remains.
+- **Reward pool updated** — migration `0015_secret_box_reward_pool.sql` supersedes `0014`'s reward pool; `open_secret_box()` RPC now draws from SAA icon/badge names: Touch of Light, Revival, Stay Gold, Flow to Horizon, Beyond the Boundary, Root Further. No schema, route, or data-flow change.
+
+---
+
 ## [1.0.1] — 2026-06-28
 
 ### Changed

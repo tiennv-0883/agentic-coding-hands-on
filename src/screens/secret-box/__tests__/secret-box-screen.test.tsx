@@ -1,7 +1,7 @@
 /**
  * Tests for SecretBoxScreen component.
- * Covers: idle shows SecretBoxDisplay; when opened+reward shows SecretBoxReward;
- * back button calls onBack. Mock useSecretBoxScreen or underlying hooks; QueryClientProvider if real.
+ * Covers: always renders SecretBoxDisplay (idle + in-place revealed states);
+ * back button calls onBack. Mocks useSecretBoxScreen + SecretBoxDisplay.
  */
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
@@ -31,8 +31,7 @@ jest.mock('../../../i18n/i18n-context', () => ({
         'secret_box.subtitle': 'Tap to reveal your reward',
         'secret_box.empty': 'No boxes left to open',
         'secret_box.unopened_label': 'Unopened',
-        'secret_box.reward_congrats': 'Congratulations!',
-        'secret_box.open_another': 'Open Another',
+        'secret_box.opening': 'Opening...',
       };
       return translations[key] || key;
     },
@@ -47,6 +46,7 @@ jest.mock('../components/secret-box-display', () => ({
   SecretBoxDisplay: ({
     unopened,
     isOpening,
+    reward,
     onOpen,
   }: any) => {
     const { Text } = require('react-native');
@@ -57,22 +57,12 @@ jest.mock('../components/secret-box-display', () => ({
         accessible={true}
         accessibilityRole="button"
         accessibilityState={{ disabled: unopened === 0 || isOpening }}>
-        Display: {unopened} unopened, {isOpening ? 'opening' : 'idle'}
+        Display: {unopened} unopened, {isOpening ? 'opening' : 'idle'}{reward ? `, reward: ${reward}` : ''}
       </Text>
     );
   },
 }));
 
-jest.mock('../components/secret-box-reward', () => ({
-  SecretBoxReward: ({ reward, remaining, onOpenAnother }: any) => {
-    const { Text } = require('react-native');
-    return (
-      <Text testID="secret-box-reward" onPress={onOpenAnother}>
-        Reward: {reward}, {remaining} remaining
-      </Text>
-    );
-  },
-}));
 
 import { useSecretBoxScreen } from '../use-secret-box-screen';
 
@@ -80,7 +70,6 @@ const mockUseSecretBoxScreen = useSecretBoxScreen as jest.Mock;
 
 describe('SecretBoxScreen', () => {
   const mockOnOpen = jest.fn();
-  const mockOnOpenAnother = jest.fn();
   const mockOnBack = jest.fn();
 
   beforeEach(() => {
@@ -89,10 +78,8 @@ describe('SecretBoxScreen', () => {
     mockUseSecretBoxScreen.mockReturnValue({
       unopened: 5,
       isOpening: false,
-      opened: false,
       reward: null,
       onOpen: mockOnOpen,
-      onOpenAnother: mockOnOpenAnother,
       onBack: mockOnBack,
     });
   });
@@ -148,15 +135,13 @@ describe('SecretBoxScreen', () => {
     });
   });
 
-  describe('idle state (unopened box display)', () => {
-    it('renders SecretBoxDisplay when opened === false', async () => {
+  describe('idle state (reward null)', () => {
+    it('always renders SecretBoxDisplay (regardless of opened state)', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 4,
         isOpening: false,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -169,10 +154,8 @@ describe('SecretBoxScreen', () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 7,
         isOpening: false,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -185,16 +168,28 @@ describe('SecretBoxScreen', () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 3,
         isOpening: false,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
       const { getByText } = await renderScreen();
 
       expect(getByText(/idle/)).toBeTruthy();
+    });
+
+    it('passes reward null to SecretBoxDisplay', async () => {
+      mockUseSecretBoxScreen.mockReturnValue({
+        unopened: 5,
+        isOpening: false,
+        reward: null,
+        onOpen: mockOnOpen,
+        onBack: mockOnBack,
+      });
+
+      const { queryByText } = await renderScreen();
+
+      expect(queryByText(/reward:/)).toBeFalsy();
     });
 
     it('passes onOpen callback to SecretBoxDisplay', async () => {
@@ -205,137 +200,79 @@ describe('SecretBoxScreen', () => {
 
       expect(mockOnOpen).toHaveBeenCalledTimes(1);
     });
-
-    it('does not render SecretBoxReward when opened === false', async () => {
-      mockUseSecretBoxScreen.mockReturnValue({
-        unopened: 5,
-        isOpening: false,
-        opened: false,
-        reward: null,
-        onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
-        onBack: mockOnBack,
-      });
-
-      const { queryByTestId } = await renderScreen();
-
-      expect(queryByTestId('secret-box-reward')).toBeFalsy();
-    });
   });
 
-  describe('opened state (reward display)', () => {
-    it('renders SecretBoxReward when opened === true AND reward is not null', async () => {
+  describe('revealed state (reward set)', () => {
+    it('still renders SecretBoxDisplay (in-place reveal)', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 2,
         isOpening: false,
-        opened: true,
         reward: 'Golden Badge',
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
       const { getByTestId } = await renderScreen();
 
-      expect(getByTestId('secret-box-reward')).toBeTruthy();
+      expect(getByTestId('secret-box-display')).toBeTruthy();
     });
 
-    it('passes reward to SecretBoxReward', async () => {
+    it('passes reward to SecretBoxDisplay', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 3,
         isOpening: false,
-        opened: true,
         reward: 'Silver Medal',
-        remaining: 3,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
       const { getByText } = await renderScreen();
 
-      expect(getByText('Reward: Silver Medal, 3 remaining')).toBeTruthy();
+      expect(getByText('Display: 3 unopened, idle, reward: Silver Medal')).toBeTruthy();
     });
 
-    it('passes remaining (from RPC) to SecretBoxReward', async () => {
-      mockUseSecretBoxScreen.mockReturnValue({
-        unopened: 5,
-        isOpening: false,
-        opened: true,
-        reward: 'Bronze Trophy',
-        remaining: 5,
-        onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
-        onBack: mockOnBack,
-      });
-
-      const { getByText } = await renderScreen();
-
-      expect(getByText(/5 remaining/)).toBeTruthy();
-    });
-
-    it('passes onOpenAnother callback to SecretBoxReward', async () => {
+    it('box stays tappable in revealed state', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 4,
         isOpening: false,
-        opened: true,
         reward: 'Diamond Ring',
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
       const { getByTestId } = await renderScreen();
 
-      const reward = getByTestId('secret-box-reward');
-      await fireEvent.press(reward);
+      const display = getByTestId('secret-box-display');
+      await fireEvent.press(display);
 
-      expect(mockOnOpenAnother).toHaveBeenCalledTimes(1);
-    });
-
-    it('does not render SecretBoxDisplay when opened === true', async () => {
-      mockUseSecretBoxScreen.mockReturnValue({
-        unopened: 2,
-        isOpening: false,
-        opened: true,
-        reward: 'Crown',
-        onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
-        onBack: mockOnBack,
-      });
-
-      const { queryByTestId } = await renderScreen();
-
-      expect(queryByTestId('secret-box-display')).toBeFalsy();
+      expect(mockOnOpen).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('state transitions', () => {
-    it('switches from display to reward when opened becomes true', async () => {
-      const { rerender, getByTestId, queryByTestId } = await renderScreen();
-
+    it('shows idle display when reward is null', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 5,
         isOpening: false,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
-      // Initially shows display
-      expect(getByTestId('secret-box-display')).toBeTruthy();
-      expect(queryByTestId('secret-box-reward')).toBeFalsy();
+      const { getByTestId, queryByText } = await renderScreen();
 
-      // Change to opened state
+      expect(getByTestId('secret-box-display')).toBeTruthy();
+      expect(queryByText(/reward:/)).toBeFalsy();
+    });
+
+    it('shows revealed display when reward becomes set', async () => {
+      const { rerender, getByTestId, getByText } = await renderScreen();
+
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 4,
         isOpening: false,
-        opened: true,
         reward: 'Test Reward',
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -345,35 +282,18 @@ describe('SecretBoxScreen', () => {
         </QueryClientProvider>,
       );
 
-      expect(queryByTestId('secret-box-display')).toBeFalsy();
-      expect(getByTestId('secret-box-reward')).toBeTruthy();
+      expect(getByTestId('secret-box-display')).toBeTruthy();
+      expect(getByText(/reward: Test Reward/)).toBeTruthy();
     });
 
-    it('switches from reward to display when onOpenAnother is called', async () => {
+    it('unopened count decreases after each open', async () => {
+      const { rerender, getByText } = await renderScreen();
+
       mockUseSecretBoxScreen.mockReturnValue({
-        unopened: 3,
+        unopened: 4,
         isOpening: false,
-        opened: true,
-        reward: 'First Reward',
+        reward: 'Badge 1',
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
-        onBack: mockOnBack,
-      });
-
-      const { rerender, getByTestId, queryByTestId } = await renderScreen();
-
-      // Initially shows reward
-      expect(getByTestId('secret-box-reward')).toBeTruthy();
-      expect(queryByTestId('secret-box-display')).toBeFalsy();
-
-      // Simulate onOpenAnother being called and state reset
-      mockUseSecretBoxScreen.mockReturnValue({
-        unopened: 2,
-        isOpening: false,
-        opened: false,
-        reward: null,
-        onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -383,20 +303,17 @@ describe('SecretBoxScreen', () => {
         </QueryClientProvider>,
       );
 
-      expect(queryByTestId('secret-box-reward')).toBeFalsy();
-      expect(getByTestId('secret-box-display')).toBeTruthy();
+      expect(getByText('Display: 4 unopened, idle, reward: Badge 1')).toBeTruthy();
     });
   });
 
   describe('loading state during open', () => {
-    it('shows display while isOpening === true', async () => {
+    it('shows display with isOpening true while opening', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 5,
         isOpening: true,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -405,30 +322,24 @@ describe('SecretBoxScreen', () => {
       expect(getByText(/opening/)).toBeTruthy();
     });
 
-    it('transitions from loading to reward when open completes', async () => {
+    it('transitions from opening to revealed when open completes', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 5,
         isOpening: true,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
       const { rerender, getByText, getByTestId } = await renderScreen();
 
-      // Loading state
       expect(getByText(/opening/)).toBeTruthy();
 
-      // Simulate completion
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 4,
         isOpening: false,
-        opened: true,
         reward: 'Loaded Reward',
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -438,7 +349,8 @@ describe('SecretBoxScreen', () => {
         </QueryClientProvider>,
       );
 
-      expect(getByTestId('secret-box-reward')).toBeTruthy();
+      expect(getByTestId('secret-box-display')).toBeTruthy();
+      expect(getByText(/reward: Loaded Reward/)).toBeTruthy();
     });
   });
 
@@ -447,10 +359,8 @@ describe('SecretBoxScreen', () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 0,
         isOpening: false,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -463,10 +373,8 @@ describe('SecretBoxScreen', () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 0,
         isOpening: false,
-        opened: false,
         reward: null,
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -499,22 +407,18 @@ describe('SecretBoxScreen', () => {
   });
 
   describe('multiple interactions', () => {
-    it('supports back button press → open → openAnother → back again sequence', async () => {
+    it('back button always works, in both idle and revealed states', async () => {
       const { getByLabelText, rerender } = await renderScreen();
 
-      // Press back initially
       const backButton = getByLabelText('Go back');
       await fireEvent.press(backButton);
       expect(mockOnBack).toHaveBeenCalledTimes(1);
 
-      // Simulate user opens a box
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 4,
         isOpening: false,
-        opened: true,
         reward: 'Test Reward',
         onOpen: mockOnOpen,
-        onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
@@ -524,17 +428,35 @@ describe('SecretBoxScreen', () => {
         </QueryClientProvider>,
       );
 
-      // Verify we're in reward state
-      const { getByLabelText: getNewLabelText } = await render(
+      const backButton2 = getByLabelText('Go back');
+      await fireEvent.press(backButton2);
+      expect(mockOnBack).toHaveBeenCalledTimes(2);
+    });
+
+    it('open button always works while unopened > 0, in idle or revealed states', async () => {
+      const { getByTestId, rerender } = await renderScreen();
+
+      const display1 = getByTestId('secret-box-display');
+      await fireEvent.press(display1);
+      expect(mockOnOpen).toHaveBeenCalledTimes(1);
+
+      mockUseSecretBoxScreen.mockReturnValue({
+        unopened: 4,
+        isOpening: false,
+        reward: 'Badge 1',
+        onOpen: mockOnOpen,
+        onBack: mockOnBack,
+      });
+
+      await rerender(
         <QueryClientProvider client={createTestQueryClient()}>
           <SecretBoxScreen />
         </QueryClientProvider>,
       );
 
-      // Press back again (should still work from reward state)
-      const backButton2 = getNewLabelText('Go back');
-      await fireEvent.press(backButton2);
-      expect(mockOnBack).toHaveBeenCalledTimes(2);
+      const display2 = getByTestId('secret-box-display');
+      await fireEvent.press(display2);
+      expect(mockOnOpen).toHaveBeenCalledTimes(2);
     });
   });
 });

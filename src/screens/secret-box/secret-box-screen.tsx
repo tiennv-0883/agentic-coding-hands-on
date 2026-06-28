@@ -16,7 +16,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../i18n/i18n-context';
 import { SecretBoxDisplay } from './components/secret-box-display';
-import { SecretBoxReward } from './components/secret-box-reward';
 import { useSecretBoxScreen } from './use-secret-box-screen';
 
 const FONT = 'Montserrat';
@@ -24,16 +23,7 @@ const FONT = 'Montserrat';
 export function SecretBoxScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const {
-    unopened,
-    isOpening,
-    opened,
-    reward,
-    remaining,
-    onOpen,
-    onOpenAnother,
-    onBack,
-  } = useSecretBoxScreen();
+  const { unopened, isOpening, reward, onOpen, onBack } = useSecretBoxScreen();
 
   return (
     <ImageBackground
@@ -58,19 +48,12 @@ export function SecretBoxScreen(): React.JSX.Element {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {opened && reward ? (
-          <SecretBoxReward
-            reward={reward}
-            remaining={remaining}
-            onOpenAnother={onOpenAnother}
-          />
-        ) : (
-          <SecretBoxDisplay
-            unopened={unopened}
-            isOpening={isOpening}
-            onOpen={onOpen}
-          />
-        )}
+        <SecretBoxDisplay
+          unopened={unopened}
+          isOpening={isOpening}
+          reward={reward}
+          onOpen={onOpen}
+        />
       </ScrollView>
     </ImageBackground>
   );

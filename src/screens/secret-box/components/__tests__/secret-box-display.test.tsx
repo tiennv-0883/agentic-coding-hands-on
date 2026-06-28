@@ -4,7 +4,7 @@
  * shows ActivityIndicator when isOpening; count padded to 2 digits; onOpen fires on press when enabled, not when disabled.
  */
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent } from '@testing-library/react-native';
 import { SecretBoxDisplay } from '../secret-box-display';
 
 jest.mock('../../../../i18n/i18n-context', () => ({
@@ -15,6 +15,7 @@ jest.mock('../../../../i18n/i18n-context', () => ({
         'secret_box.subtitle': 'Tap to open a gift',
         'secret_box.empty': 'No boxes left',
         'secret_box.unopened_label': 'Unopened',
+        'secret_box.opening': 'Opening...',
       };
       return translations[key] || key;
     },
@@ -140,7 +141,7 @@ describe('SecretBoxDisplay', () => {
         <SecretBoxDisplay unopened={4} isOpening={true} onOpen={mockOnOpen} />,
       );
 
-      expect(getByLabelText('Opening')).toBeTruthy();
+      expect(getByLabelText('Opening...')).toBeTruthy();
     });
 
     it('does not show ActivityIndicator when isOpening === false', async () => {
@@ -148,7 +149,7 @@ describe('SecretBoxDisplay', () => {
         <SecretBoxDisplay unopened={4} isOpening={false} onOpen={mockOnOpen} />,
       );
 
-      expect(queryByLabelText('Opening')).toBeFalsy();
+      expect(queryByLabelText('Opening...')).toBeFalsy();
     });
 
     it('shows gift image when isOpening === false', async () => {
@@ -277,13 +278,13 @@ describe('SecretBoxDisplay', () => {
         <SecretBoxDisplay unopened={3} isOpening={false} onOpen={mockOnOpen} />,
       );
 
-      expect(queryByLabelText('Opening')).toBeFalsy();
+      expect(queryByLabelText('Opening...')).toBeFalsy();
 
       await rerender(
         <SecretBoxDisplay unopened={3} isOpening={true} onOpen={mockOnOpen} />,
       );
 
-      expect(getByLabelText('Opening')).toBeTruthy();
+      expect(getByLabelText('Opening...')).toBeTruthy();
     });
   });
 });

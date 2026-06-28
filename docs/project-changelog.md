@@ -2,6 +2,14 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [1.0.1] — 2026-06-28
+
+### Changed
+
+- **Secret Box opening transition** — `SecretBoxScreen` now shows a dedicated opening state while the `open_secret_box()` RPC is in-flight: gift box image dimmed, centred activity spinner, and "Đang mở..." label (i18n key `secret_box.opening`, VN + EN). Previously the screen showed a bare spinner. No route, schema, RPC, or data-flow change.
+
+---
+
 ## [1.0.0] — 2026-06-28
 
 ### Added

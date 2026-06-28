@@ -40,7 +40,7 @@ export function SecretBoxDisplay({
       </Text>
 
       <TouchableOpacity
-        style={[styles.box, disabled && styles.boxDisabled]}
+        style={[styles.box, unopened === 0 && styles.boxDisabled]}
         onPress={onOpen}
         disabled={disabled}
         activeOpacity={0.85}
@@ -48,7 +48,23 @@ export function SecretBoxDisplay({
         accessibilityState={{ disabled }}
         accessibilityLabel={t('secret_box.subtitle')}>
         {isOpening ? (
-          <ActivityIndicator color="#FFEA9E" accessibilityLabel="Opening" />
+          // "action bấm mở" — the press/opening transition: box stays visible
+          // (dimmed) with a spinner + "đang mở" label until the reward reveals.
+          <View style={styles.opening}>
+            <View style={styles.openingGiftWrap}>
+              <Image
+                source={GIFT_ICON}
+                style={[styles.gift, styles.giftOpening]}
+                resizeMode="contain"
+              />
+              <ActivityIndicator
+                style={StyleSheet.absoluteFill}
+                color="#FFEA9E"
+                accessibilityLabel={t('secret_box.opening')}
+              />
+            </View>
+            <Text style={styles.openingLabel}>{t('secret_box.opening')}</Text>
+          </View>
         ) : (
           <Image source={GIFT_ICON} style={styles.gift} resizeMode="contain" />
         )}
@@ -110,6 +126,29 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     tintColor: '#FFEA9E',
+  },
+  // Opening transition — gift dimmed behind the spinner + label
+  opening: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  // Sized wrapper so the absoluteFill spinner centers over the dimmed gift
+  openingGiftWrap: {
+    width: 120,
+    height: 120,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  giftOpening: {
+    opacity: 0.35,
+  },
+  openingLabel: {
+    fontFamily: FONT,
+    fontWeight: '500',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#FFEA9E',
   },
   countRow: {
     flexDirection: 'row',

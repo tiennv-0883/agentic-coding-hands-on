@@ -33,6 +33,11 @@ export const translations: Record<Language, Translations> = {
     'kudos.card.copy_link': 'Copy Link',
     'kudos.card.view_detail': 'Xem chi tiết',
     'kudos.card.anonymous': 'Ẩn danh',
+    'kudos.card.anonymous_sender': 'Người gửi ẩn danh',
+    'kudos.detail.header': 'Kudo',
+    'kudos.detail.loading': 'Đang tải lời chúc...',
+    'kudos.detail.not_found': 'Không tìm thấy lời chúc này.',
+    'kudos.detail.error': 'Không tải được lời chúc. Vui lòng thử lại.',
     'home.hero.coming_soon': 'Coming soon',
     'home.hero.event_ended': 'Event Ended',
     'home.hero.days': 'DAYS',
@@ -186,6 +191,49 @@ export const translations: Record<Language, Translations> = {
     'notifications.time.hours_ago': '{count} giờ trước',
     'notifications.time.days_ago': '{count} ngày trước',
     'notifications.time.months_ago': '{count} tháng trước',
+    'community_standards.header': 'Tiêu chuẩn chung',
+    'community_standards.community_title': 'Tiêu chuẩn cộng đồng',
+    'community_standards.community_intro':
+      'Tiêu chuẩn Cộng đồng (Community Standards) được xây dựng nhằm đảm bảo một môi trường văn minh, an toàn và tích cực cho tất cả thành viên tham gia phong trào ghi nhận, cảm ơn Sun* Kudos.',
+    'community_standards.community_warning':
+      'Các nội dung phát hiện có một trong những tiêu chí vi phạm bên dưới sẽ được gắn nhãn Spam và được hệ thống chủ động ẩn.',
+    'community_standards.criteria_1':
+      'Sử dụng từ ngữ thô tục, chửi bậy, hay có nội dung xúc phạm, bôi nhọ.',
+    'community_standards.criteria_2':
+      'Đề cập đến các vấn đề chính trị, tôn giáo, phân biệt giới tính.',
+    'community_standards.criteria_3':
+      'Chứa số liệu cụ thể (doanh thu, hợp đồng, KPI, khách hàng, mã dự án, số tài khoản...).',
+    'community_standards.criteria_4':
+      'Đề cập tên đối tác, khách hàng, tổ chức bên ngoài.',
+    'community_standards.criteria_5':
+      'Chứa thông tin cá nhân (email, số điện thoại, địa chỉ, thông tin gia đình).',
+    'community_standards.criteria_6':
+      'Gửi lặp lại 3+ tin nhắn có nội dung tương tự nhau trong thời gian ngắn.',
+    'community_standards.criteria_7':
+      'Nội dung Kudos quá ngắn (dưới 30 kí tự), không có ngữ cảnh.',
+    'community_standards.criteria_8':
+      'Gửi cho quá nhiều người/nhóm người trong thời gian ngắn (<3s/lời nhắn).',
+    'community_standards.criteria_9':
+      'Ngôn từ spam (chỉ chứa ký tự như "!", "...", hay ký tự không có nội dung).',
+    'community_standards.criteria_10':
+      'Mức độ "tim" tăng đột biến bất thường (theo hành vi người dùng trung bình).',
+    'community_standards.security_title': 'Tiêu chuẩn bảo mật',
+    'community_standards.security_intro':
+      'Sunner cam kết bảo vệ thông tin. Mọi thành viên có trách nhiệm bảo mật nội dung chia sẻ trên hệ thống.',
+    'community_standards.security_info':
+      'Bảo mật Thông tin: Toàn bộ thông tin Sunner chia sẻ sẽ được bảo mật trên hệ thống.',
+    'community_standards.security_sharing':
+      'Phạm vi Chia sẻ: Toàn bộ thông tin nhân sự và dự án trong hệ thống được bảo mật. Sunner vui lòng chỉ chia sẻ trong nội bộ Sun*.',
+    'community_standards.security_support':
+      'Liên hệ Hỗ trợ: Mọi thắc mắc, Sunner vui lòng liên hệ đại diện BTC SAA: Slack duong.thi.thuy.an để được hỗ trợ.',
+    'account.header': 'Tài khoản',
+    'account.email_label': 'Email',
+    'account.email_unavailable': 'Không có email',
+    'account.logout': 'Đăng xuất',
+    'account.logout_confirm_title': 'Đăng xuất',
+    'account.logout_confirm_message': 'Bạn có chắc muốn đăng xuất khỏi tài khoản này?',
+    'account.logout_confirm_yes': 'Đăng xuất',
+    'account.logout_confirm_cancel': 'Hủy',
   },
   EN: {
     'login.description': 'Start your journey with SAA 2025.\nLog in to explore!',
@@ -213,6 +261,11 @@ export const translations: Record<Language, Translations> = {
     'kudos.card.copy_link': 'Copy Link',
     'kudos.card.view_detail': 'View Details',
     'kudos.card.anonymous': 'Anonymous',
+    'kudos.card.anonymous_sender': 'Anonymous sender',
+    'kudos.detail.header': 'Kudo',
+    'kudos.detail.loading': 'Loading kudo...',
+    'kudos.detail.not_found': 'This kudo could not be found.',
+    'kudos.detail.error': 'Could not load the kudo. Please try again.',
     'home.hero.coming_soon': 'Coming soon',
     'home.hero.event_ended': 'Event Ended',
     'home.hero.days': 'DAYS',
@@ -364,5 +417,48 @@ export const translations: Record<Language, Translations> = {
     'notifications.time.hours_ago': '{count} hours ago',
     'notifications.time.days_ago': '{count} days ago',
     'notifications.time.months_ago': '{count} months ago',
+    'community_standards.header': 'General Standards',
+    'community_standards.community_title': 'Community Standards',
+    'community_standards.community_intro':
+      'Community Standards are built to ensure a civilized, safe and positive environment for everyone taking part in the Sun* Kudos recognition movement.',
+    'community_standards.community_warning':
+      'Content found to match any of the violation criteria below will be flagged as Spam and proactively hidden by the system.',
+    'community_standards.criteria_1':
+      'Use of profanity, swearing, or offensive / defamatory content.',
+    'community_standards.criteria_2':
+      'Mentions of political, religious, or gender-discriminatory topics.',
+    'community_standards.criteria_3':
+      'Contains specific figures (revenue, contracts, KPIs, customers, project codes, account numbers...).',
+    'community_standards.criteria_4':
+      'Mentions partners, customers, or external organizations by name.',
+    'community_standards.criteria_5':
+      'Contains personal information (email, phone number, address, family details).',
+    'community_standards.criteria_6':
+      'Sending 3+ messages with similar content within a short time.',
+    'community_standards.criteria_7':
+      'Kudos content too short (under 30 characters), lacking context.',
+    'community_standards.criteria_8':
+      'Sending to too many people/groups in a short time (<3s per message).',
+    'community_standards.criteria_9':
+      'Spam wording (only characters like "!", "...", or content-less characters).',
+    'community_standards.criteria_10':
+      'Abnormal spike in "hearts" (relative to average user behavior).',
+    'community_standards.security_title': 'Security Standards',
+    'community_standards.security_intro':
+      'Sunners commit to protecting information. Every member is responsible for keeping shared content confidential on the system.',
+    'community_standards.security_info':
+      'Information Security: All information shared by Sunners is kept confidential on the system.',
+    'community_standards.security_sharing':
+      'Sharing Scope: All HR and project information on the system is confidential. Please only share within Sun* internally.',
+    'community_standards.security_support':
+      'Support: For any questions, please contact the SAA organizers: Slack duong.thi.thuy.an for assistance.',
+    'account.header': 'Account',
+    'account.email_label': 'Email',
+    'account.email_unavailable': 'No email',
+    'account.logout': 'Log out',
+    'account.logout_confirm_title': 'Log out',
+    'account.logout_confirm_message': 'Are you sure you want to log out of this account?',
+    'account.logout_confirm_yes': 'Log out',
+    'account.logout_confirm_cancel': 'Cancel',
   },
 };

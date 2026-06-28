@@ -39,6 +39,7 @@ export function ProfileScreen(): React.JSX.Element {
     onSearch,
     onBell,
     onOpenSecretBox,
+    onAccount,
   } = useProfileScreen();
 
   const cards = useMemo(
@@ -61,6 +62,7 @@ export function ProfileScreen(): React.JSX.Element {
           roleCode={profile?.roleCode ?? ''}
           avatarUrl={profile?.avatarUrl ?? null}
           badge={profile?.badge}
+          onAvatarPress={onAccount}
         />
 
         {/* Icon collection */}

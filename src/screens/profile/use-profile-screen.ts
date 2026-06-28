@@ -37,6 +37,8 @@ export interface UseProfileScreenResult {
   onSearch: () => void;
   onBell: () => void;
   onOpenSecretBox: () => void;
+  /** Tapping the profile avatar opens the Account screen (logout). */
+  onAccount: () => void;
 }
 
 export function useProfileScreen(): UseProfileScreenResult {
@@ -60,6 +62,10 @@ export function useProfileScreen(): UseProfileScreenResult {
   );
   const onOpenSecretBox = useCallback(
     () => navigation.navigate('SecretBox'),
+    [navigation],
+  );
+  const onAccount = useCallback(
+    () => navigation.navigate('Account'),
     [navigation],
   );
 
@@ -93,5 +99,6 @@ export function useProfileScreen(): UseProfileScreenResult {
     onSearch,
     onBell,
     onOpenSecretBox,
+    onAccount,
   };
 }

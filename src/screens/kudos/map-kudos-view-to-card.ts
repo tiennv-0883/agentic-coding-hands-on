@@ -8,7 +8,8 @@ import type { KudosCardProps } from './components/kudos-card';
 export interface KudosCardHandlers {
   onHeart: (kudoId: string) => void;
   onCopyLink: (kudoId: string) => void;
-  onDetail: (kudoId: string) => void;
+  /** Omit to hide the "Xem chi tiết" action (e.g. on the detail screen itself). */
+  onDetail?: (kudoId: string) => void;
   onHashtagPress: (tag: string, hashtagMap: Record<string, string>) => void;
   onSenderPress: (sunnerId: string) => void;
   onReceiverPress: (sunnerId: string) => void;
@@ -17,7 +18,7 @@ export interface KudosCardHandlers {
 
 export function mapKudosViewToCard(
   view: KudosView,
-  variant: 'highlight' | 'feed',
+  variant: 'highlight' | 'feed' | 'detail',
   handlers: KudosCardHandlers,
 ): KudosCardProps {
   return {
@@ -48,7 +49,9 @@ export function mapKudosViewToCard(
       ? undefined
       : () => handlers.onHeart(view.kudoId),
     onCopyLink: () => handlers.onCopyLink(view.kudoId),
-    onDetail: () => handlers.onDetail(view.kudoId),
+    onDetail: handlers.onDetail
+      ? () => handlers.onDetail?.(view.kudoId)
+      : undefined,
     onHashtagPress: (tag: string) =>
       handlers.onHashtagPress(tag, handlers.hashtagMap),
     onSenderPress: () => handlers.onSenderPress(view.senderSunnerId),

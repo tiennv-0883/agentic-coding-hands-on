@@ -32,6 +32,11 @@ export interface Translations {
   'kudos.card.copy_link': string;
   'kudos.card.view_detail': string;
   'kudos.card.anonymous': string;
+  'kudos.card.anonymous_sender': string;
+  'kudos.detail.header': string;
+  'kudos.detail.loading': string;
+  'kudos.detail.not_found': string;
+  'kudos.detail.error': string;
   'home.hero.coming_soon': string;
   'home.hero.event_ended': string;
   'home.hero.days': string;
@@ -167,6 +172,35 @@ export interface Translations {
   'notifications.time.hours_ago': string;
   'notifications.time.days_ago': string;
   'notifications.time.months_ago': string;
+  // Community Standards (Tiêu chuẩn cộng đồng) screen
+  'community_standards.header': string;
+  'community_standards.community_title': string;
+  'community_standards.community_intro': string;
+  'community_standards.community_warning': string;
+  'community_standards.criteria_1': string;
+  'community_standards.criteria_2': string;
+  'community_standards.criteria_3': string;
+  'community_standards.criteria_4': string;
+  'community_standards.criteria_5': string;
+  'community_standards.criteria_6': string;
+  'community_standards.criteria_7': string;
+  'community_standards.criteria_8': string;
+  'community_standards.criteria_9': string;
+  'community_standards.criteria_10': string;
+  'community_standards.security_title': string;
+  'community_standards.security_intro': string;
+  'community_standards.security_info': string;
+  'community_standards.security_sharing': string;
+  'community_standards.security_support': string;
+  // Account screen
+  'account.header': string;
+  'account.email_label': string;
+  'account.email_unavailable': string;
+  'account.logout': string;
+  'account.logout_confirm_title': string;
+  'account.logout_confirm_message': string;
+  'account.logout_confirm_yes': string;
+  'account.logout_confirm_cancel': string;
 }
 
 export type TranslationKey = keyof Translations;

@@ -387,7 +387,7 @@ describe('useOtherProfile', () => {
       const { result } = await renderHook(() => useOtherProfile());
 
       await act(async () => {
-        result.current.cardHandlers.onDetail('kudo-333');
+        result.current.cardHandlers.onDetail?.('kudo-333');
       });
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith('KudosDetail', {

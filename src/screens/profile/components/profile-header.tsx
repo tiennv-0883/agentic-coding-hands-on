@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const FONT = 'Montserrat';
 
@@ -14,6 +14,8 @@ interface ProfileHeaderProps {
   roleCode: string;
   avatarUrl: string | null;
   badge?: string;
+  /** Tapping the avatar opens the Account screen (logout). */
+  onAvatarPress?: () => void;
 }
 
 /**
@@ -26,23 +28,36 @@ export function ProfileHeader({
   roleCode,
   avatarUrl,
   badge,
+  onAvatarPress,
 }: ProfileHeaderProps): React.JSX.Element {
   const badgeImage = badge ? BADGE_IMAGES[badge] : undefined;
 
+  const avatarContent = avatarUrl ? (
+    <Image
+      source={{ uri: avatarUrl }}
+      style={styles.avatar}
+      testID="profile-avatar"
+    />
+  ) : (
+    <View style={styles.avatarFallback}>
+      <Text style={styles.avatarInitial}>
+        {(fullName.charAt(0) || '?').toUpperCase()}
+      </Text>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
-      {avatarUrl ? (
-        <Image
-          source={{ uri: avatarUrl }}
-          style={styles.avatar}
-          testID="profile-avatar"
-        />
+      {onAvatarPress ? (
+        <TouchableOpacity
+          onPress={onAvatarPress}
+          accessibilityRole="button"
+          accessibilityLabel="Account"
+          activeOpacity={0.8}>
+          {avatarContent}
+        </TouchableOpacity>
       ) : (
-        <View style={styles.avatarFallback}>
-          <Text style={styles.avatarInitial}>
-            {(fullName.charAt(0) || '?').toUpperCase()}
-          </Text>
-        </View>
+        avatarContent
       )}
 
       <Text style={styles.name} numberOfLines={2}>

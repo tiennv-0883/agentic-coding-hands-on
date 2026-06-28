@@ -282,4 +282,143 @@ describe('ProfileHeader', () => {
       expect(getByText('Dev')).toBeTruthy();
     });
   });
+
+  describe('avatar press handling', () => {
+    it('renders avatar without button wrapper when onAvatarPress is undefined', async () => {
+      const { getByTestId } = await render(
+        <ProfileHeader
+          fullName="Paul Walker"
+          roleCode="SWE"
+          avatarUrl="https://example.com/paul.jpg"
+          badge={undefined}
+        />,
+      );
+
+      // Avatar should be rendered directly, not wrapped in TouchableOpacity
+      expect(getByTestId('profile-avatar')).toBeTruthy();
+    });
+
+    it('renders avatar with button wrapper when onAvatarPress is provided', async () => {
+      const mockOnAvatarPress = jest.fn();
+
+      const { getByLabelText } = await render(
+        <ProfileHeader
+          fullName="Quinn Adams"
+          roleCode="PM"
+          avatarUrl="https://example.com/quinn.jpg"
+          onAvatarPress={mockOnAvatarPress}
+          badge={undefined}
+        />,
+      );
+
+      // Button wrapper should have accessibility role
+      expect(getByLabelText('Account')).toBeTruthy();
+    });
+
+    it('calls onAvatarPress when avatar button is pressed', async () => {
+      const mockOnAvatarPress = jest.fn();
+      const { fireEvent } = require('@testing-library/react-native');
+
+      const { getByLabelText } = await render(
+        <ProfileHeader
+          fullName="Rita Lee"
+          roleCode="Designer"
+          avatarUrl="https://example.com/rita.jpg"
+          onAvatarPress={mockOnAvatarPress}
+          badge={undefined}
+        />,
+      );
+
+      const accountButton = getByLabelText('Account');
+      fireEvent.press(accountButton);
+
+      expect(mockOnAvatarPress).toHaveBeenCalled();
+    });
+
+    it('avatar with initial fallback and onAvatarPress callback works correctly', async () => {
+      const mockOnAvatarPress = jest.fn();
+      const { fireEvent } = require('@testing-library/react-native');
+
+      const { getByLabelText, getByText } = await render(
+        <ProfileHeader
+          fullName="Sam Wilson"
+          roleCode="SWE"
+          avatarUrl={null}
+          onAvatarPress={mockOnAvatarPress}
+          badge={undefined}
+        />,
+      );
+
+      // Initial should be displayed
+      expect(getByText('S')).toBeTruthy();
+
+      // Avatar button should be pressable
+      const accountButton = getByLabelText('Account');
+      fireEvent.press(accountButton);
+
+      expect(mockOnAvatarPress).toHaveBeenCalled();
+    });
+
+    it('avatar with badge and onAvatarPress renders correctly', async () => {
+      const mockOnAvatarPress = jest.fn();
+
+      const { getByLabelText, getByText } = await render(
+        <ProfileHeader
+          fullName="Tina Martinez"
+          roleCode="VP"
+          avatarUrl="https://example.com/tina.jpg"
+          badge="Legend Hero"
+          onAvatarPress={mockOnAvatarPress}
+        />,
+      );
+
+      expect(getByText('Tina Martinez')).toBeTruthy();
+      expect(getByText('VP')).toBeTruthy();
+      expect(getByLabelText('Legend Hero')).toBeTruthy();
+      expect(getByLabelText('Account')).toBeTruthy();
+    });
+
+    it('does not render avatar button when onAvatarPress is omitted', async () => {
+      const { queryByLabelText } = await render(
+        <ProfileHeader
+          fullName="Uma Patel"
+          roleCode="HR"
+          avatarUrl="https://example.com/uma.jpg"
+          badge={undefined}
+        />,
+      );
+
+      // No Account button should be present without onAvatarPress
+      expect(queryByLabelText('Account')).toBeNull();
+    });
+
+    it('avatar renders both with image and without image when onAvatarPress changes', async () => {
+      const mockOnAvatarPress = jest.fn();
+
+      // With callback → avatar is wrapped in the "Account" button
+      const { getByLabelText, queryByLabelText, rerender } = await render(
+        <ProfileHeader
+          fullName="Victor Chen"
+          roleCode="SWE"
+          avatarUrl="https://example.com/victor.jpg"
+          onAvatarPress={mockOnAvatarPress}
+          badge={undefined}
+        />,
+      );
+
+      expect(getByLabelText('Account')).toBeTruthy();
+
+      // Without callback → the avatar still renders but the button is gone
+      await rerender(
+        <ProfileHeader
+          fullName="Victor Chen"
+          roleCode="SWE"
+          avatarUrl="https://example.com/victor.jpg"
+          badge={undefined}
+        />,
+      );
+
+      expect(queryByLabelText('Account')).toBeNull();
+    });
+  });
 });

@@ -37,4 +37,6 @@ export const queryKeys = {
     ['sunnerKudos', sunnerId, mode] as const,
   /** Current user's notification list (Notifications screen). */
   notifications: () => ['notifications'] as const,
+  /** A single kudo by id (View-kudo detail screen). */
+  kudoDetail: (kudoId: string) => ['kudoDetail', kudoId] as const,
 } as const;

@@ -1,0 +1,125 @@
+import { StyleSheet } from 'react-native';
+
+const FONT = 'Montserrat';
+
+export const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: '#00101A',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+  },
+  backButton: {
+    width: 32,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  chevron: {
+    fontFamily: FONT,
+    fontSize: 28,
+    lineHeight: 32,
+    color: '#FFFFFF',
+    fontWeight: '300',
+  },
+  headerTitle: {
+    flex: 1,
+    fontFamily: FONT,
+    fontWeight: '600',
+    fontSize: 16,
+    lineHeight: 22,
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+  headerSpacer: {
+    width: 32,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  wordmark: {
+    fontFamily: FONT,
+    fontWeight: '700',
+    fontSize: 30,
+    lineHeight: 34,
+    letterSpacing: 1,
+    color: '#FFFFFF',
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontFamily: FONT,
+    fontWeight: '700',
+    fontSize: 17,
+    lineHeight: 23,
+    color: '#FFEA9E',
+    marginTop: 8,
+    marginBottom: 10,
+  },
+  lead: {
+    fontFamily: FONT,
+    fontWeight: '700',
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#FFFFFF',
+    marginBottom: 12,
+  },
+  body: {
+    fontFamily: FONT,
+    fontWeight: '400',
+    fontSize: 14,
+    lineHeight: 21,
+    color: 'rgba(255,255,255,0.85)',
+    marginBottom: 12,
+  },
+  criterionRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 10,
+    paddingRight: 8,
+  },
+  criterionNum: {
+    fontFamily: FONT,
+    fontWeight: '600',
+    fontSize: 14,
+    lineHeight: 21,
+    color: 'rgba(255,255,255,0.85)',
+    width: 22,
+    textAlign: 'right',
+  },
+  criterionText: {
+    flex: 1,
+    fontFamily: FONT,
+    fontWeight: '400',
+    fontSize: 14,
+    lineHeight: 21,
+    color: 'rgba(255,255,255,0.85)',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: 'rgba(153,140,95,0.4)',
+    marginVertical: 20,
+  },
+  bullet: {
+    fontFamily: FONT,
+    fontWeight: '400',
+    fontSize: 14,
+    lineHeight: 21,
+    color: 'rgba(255,255,255,0.85)',
+    marginBottom: 10,
+  },
+  support: {
+    fontFamily: FONT,
+    fontWeight: '700',
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#FFEA9E',
+    marginTop: 6,
+  },
+});

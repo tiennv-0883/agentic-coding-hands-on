@@ -290,7 +290,7 @@ describe('useProfileScreen', () => {
       const { result } = await renderHook(() => useProfileScreen());
 
       await act(async () => {
-        result.current.cardHandlers.onDetail('kudo-789');
+        result.current.cardHandlers.onDetail?.('kudo-789');
       });
 
       expect(mockNavigation.navigate).toHaveBeenCalledWith('KudosDetail', {
@@ -389,6 +389,66 @@ describe('useProfileScreen', () => {
       const { result } = await renderHook(() => useProfileScreen());
 
       expect(result.current.profile).toBeNull();
+    });
+  });
+
+  describe('account navigation', () => {
+    it('provides onAccount handler', async () => {
+      const { result } = await renderHook(() => useProfileScreen());
+
+      expect(result.current.onAccount).toBeTruthy();
+      expect(typeof result.current.onAccount).toBe('function');
+    });
+
+    it('onAccount navigates to Account screen', async () => {
+      const mockNavigation = {
+        navigate: jest.fn(),
+      };
+      mockUseNavigation.mockReturnValue(mockNavigation);
+
+      const { result } = await renderHook(() => useProfileScreen());
+
+      await act(async () => {
+        result.current.onAccount();
+      });
+
+      expect(mockNavigation.navigate).toHaveBeenCalledWith('Account');
+    });
+
+    it('onAccount handler is memoized with navigation dependency', async () => {
+      const mockNavigation = {
+        navigate: jest.fn(),
+      };
+      mockUseNavigation.mockReturnValue(mockNavigation);
+
+      const { result, rerender } = await renderHook(() => useProfileScreen());
+
+      const firstOnAccount = result.current.onAccount;
+
+      rerender(undefined);
+
+      const secondOnAccount = result.current.onAccount;
+
+      // Handler should be the same instance (memoized)
+      expect(firstOnAccount).toBe(secondOnAccount);
+    });
+
+    it('onAccount is included in the returned result shape', async () => {
+      const { result } = await renderHook(() => useProfileScreen());
+
+      const resultKeys = Object.keys(result.current);
+
+      expect(resultKeys).toContain('onAccount');
+      expect(resultKeys).toContain('profile');
+      expect(resultKeys).toContain('stats');
+      expect(resultKeys).toContain('mode');
+      expect(resultKeys).toContain('setMode');
+      expect(resultKeys).toContain('kudos');
+      expect(resultKeys).toContain('kudosLoading');
+      expect(resultKeys).toContain('cardHandlers');
+      expect(resultKeys).toContain('onSearch');
+      expect(resultKeys).toContain('onBell');
+      expect(resultKeys).toContain('onOpenSecretBox');
     });
   });
 });

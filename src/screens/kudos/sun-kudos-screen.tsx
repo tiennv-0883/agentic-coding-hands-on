@@ -178,7 +178,7 @@ export function SunKudosScreen(): React.JSX.Element {
           onCardDetail={i => {
             const view = highlight.kudos[i];
             if (view) {
-              cardHandlers.onDetail(view.kudoId);
+              cardHandlers.onDetail?.(view.kudoId);
             }
           }}
           onCardHashtagPress={tag =>

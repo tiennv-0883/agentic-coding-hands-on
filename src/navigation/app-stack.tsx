@@ -9,7 +9,10 @@ import { AwardDetailScreen } from '../screens/awards';
 import { OtherProfileScreen } from '../screens/profile';
 import { SecretBoxScreen } from '../screens/secret-box';
 import { CommunityRulesScreen } from '../screens/community-rules';
+import { CommunityStandardsScreen } from '../screens/community-standards';
+import { AccountScreen } from '../screens/account';
 import { NotificationsScreen } from '../screens/notifications';
+import { ViewKudoScreen } from '../screens/kudos/view-kudo';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -27,6 +30,8 @@ export function AppStack(): React.JSX.Element {
       <Stack.Screen name="Notifications" component={NotificationsScreen} />
       <Stack.Screen name="SecretBox" component={SecretBoxScreen} />
       <Stack.Screen name="CommunityRules" component={CommunityRulesScreen} />
+      <Stack.Screen name="CommunityStandards" component={CommunityStandardsScreen} />
+      <Stack.Screen name="Account" component={AccountScreen} />
       <Stack.Screen name="AwardDetail" component={AwardDetailScreen} />
       <Stack.Screen name="AwardsOverview">
         {() => <PlaceholderScreen title="Awards Overview" />}
@@ -34,9 +39,7 @@ export function AppStack(): React.JSX.Element {
       <Stack.Screen name="KudosOverview">
         {() => <PlaceholderScreen title="Kudos Overview" />}
       </Stack.Screen>
-      <Stack.Screen name="KudosDetail">
-        {() => <PlaceholderScreen title="Kudos Detail" />}
-      </Stack.Screen>
+      <Stack.Screen name="KudosDetail" component={ViewKudoScreen} />
       <Stack.Screen name="WriteKudo" component={WriteKudoScreen} />
       <Stack.Screen name="KudosFeed">
         {() => <PlaceholderScreen title="Kudos Feed" />}

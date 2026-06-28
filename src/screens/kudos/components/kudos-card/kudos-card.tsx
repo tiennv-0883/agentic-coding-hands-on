@@ -21,8 +21,8 @@ export interface KudosCardReceiver extends KudosCardPerson {
 }
 
 export interface KudosCardProps {
-  /** highlight = carousel, 3-line body trunc; feed = All-Kudos, 5-line + photos + anonymous */
-  variant: 'highlight' | 'feed';
+  /** highlight = carousel, 3-line trunc; feed = All-Kudos, 5-line + photos; detail = full body, no truncation, no "Xem chi tiết" */
+  variant: 'highlight' | 'feed' | 'detail';
   sender: KudosCardPerson;
   receiver: KudosCardReceiver;
   /** Preformatted timestamp, e.g. "10:00 - 10/30/2025" */
@@ -37,7 +37,7 @@ export interface KudosCardProps {
   liked: boolean;
   /** True when the card belongs to the current user — heart disabled */
   likeDisabled?: boolean;
-  /** Feed variant only */
+  /** Shown in feed + detail variants */
   photoUrls?: string[];
   /** Feed variant: mask sender name/avatar */
   isAnonymous?: boolean;
@@ -108,8 +108,11 @@ export function KudosCard(props: KudosCardProps): React.JSX.Element {
     onPhotoPress,
   } = props;
 
-  // lineHeight 14 — highlight: ~3 lines, feed: ~5 lines (overflow hidden)
+  // lineHeight 14 — highlight: ~3 lines, feed: ~5 lines (overflow hidden).
+  // detail: no cap → full body.
+  const truncate = variant !== 'detail';
   const bodyMaxHeight = variant === 'highlight' ? 14 * 3 : 14 * 5;
+  const showPhotos = variant === 'feed' || variant === 'detail';
   const visibleTags = hashtags.slice(0, 5);
   const hashtagLine = visibleTags.join(' ');
 
@@ -137,14 +140,18 @@ export function KudosCard(props: KudosCardProps): React.JSX.Element {
 
         {/* Body box — node 89:2960. Markdown renders formatted text;
             overflow hidden + maxHeight emulates numberOfLines truncation. */}
-        <View style={[styles.bodyBox, { maxHeight: bodyMaxHeight, overflow: 'hidden' }]}>
+        <View
+          style={[
+            styles.bodyBox,
+            truncate && { maxHeight: bodyMaxHeight, overflow: 'hidden' },
+          ]}>
           <Markdown style={markdownStyles}>
             {body}
           </Markdown>
         </View>
 
-        {/* Photos strip (feed variant only) */}
-        {variant === 'feed' && photoUrls && photoUrls.length > 0 ? (
+        {/* Photos strip (feed + detail variants) */}
+        {showPhotos && photoUrls && photoUrls.length > 0 ? (
           <CardPhotos photoUrls={photoUrls} onPhotoPress={onPhotoPress} />
         ) : null}
 

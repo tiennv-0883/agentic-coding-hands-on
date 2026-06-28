@@ -2,6 +2,61 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [1.0.9] — 2026-06-28
+
+### Added
+
+- **Account screen + logout** — new `Account` route (`src/screens/account/`) reachable by tapping the avatar on the Profile tab. Displays the signed-in user's avatar, full name, and email address sourced directly from the Supabase session (falls back to "Email unavailable" when absent). A "Log out" button triggers a confirmation `Alert`; on confirm, calls `signOut()` which clears both the Supabase session and the Google session, causing the session-gated `RootNavigator` to return to Login. A loading state is shown while the profile data resolves.
+- **`ProfileHeader` avatar tap** — `ProfileHeader` gains an optional `onAvatarPress` prop; when provided, the avatar is wrapped in a `Pressable`. `useProfileScreen` gains an `onAccount` handler that navigates to `'Account'`.
+- **i18n** — `account.*` keys added to VN and EN translations: `account.header`, `account.email_label`, `account.email_unavailable`, `account.logout`, `account.logout_confirm_title`, `account.logout_confirm_message`, `account.logout_confirm_cancel`, `account.logout_confirm_ok`.
+
+> No database migration. Gates: tsc 0 errors, jest 1025/1025 (65 suites).
+
+---
+
+## [1.0.8] — 2026-06-28
+
+### Fixed
+
+- **Profile screen showed no account info after Google sign-in** — `useCurrentSunner()` returned `null` for any Google account that was not the single test-email row seeded by `0004_kudos_seed.sql`. Root cause: no DB trigger or app-side upsert auto-provisioned a `sunners` row for new authenticated users. Fix: migration `0019_auto_provision_sunner.sql` adds an `AFTER INSERT ON auth.users` trigger (`handle_new_auth_user`) that creates a `sunners` row on every new sign-in, pulling `full_name` and `avatar_url` from Google identity metadata (falls back to email local-part for `full_name`). A one-time backfill in the same migration fixes already-affected accounts. The upsert is idempotent via `ON CONFLICT` on the partial unique index on `sunners.auth_user_id`.
+
+> **Action required:** Apply migration `0019_auto_provision_sunner.sql` to Supabase. The backfill runs automatically on apply and repairs accounts that already signed in without a `sunners` row.
+
+---
+
+## [1.0.7] — 2026-06-28
+
+### Added
+
+- **Community Standards ("Tiêu chuẩn cộng đồng") screen** — new static-content screen at route `CommunityStandards` (`src/screens/community-standards/`), distinct from the existing `CommunityRules` ("Thể lệ") screen. Content: header "Tiêu chuẩn chung", ROOT FURTHER wordmark, Community Standards section (intro + spam warning + 10 numbered violation criteria), and Security Standards section (commitment, info-security policy, sharing scope, support contact). i18n keys `community_standards.*` added to VN and EN translations. No database migration.
+
+### Changed
+
+- **Notifications `content_hidden` link re-pointed** — the inline "Tiêu chuẩn cộng đồng" link in `content_hidden` notification type previously navigated to `CommunityRules`; now navigates to `CommunityStandards`.
+- **Write-Kudo editor toolbar link wired** — the "Tiêu chuẩn cộng đồng" link in the rich-text editor toolbar was previously a no-op; now navigates to `CommunityStandards`.
+
+> No database migration. Gates: tsc 0 errors, jest 986/986 (64 suites).
+
+---
+
+## [1.0.6] — 2026-06-28
+
+### Added
+
+- **View Kudo (KudosDetail) screen** — `KudosDetail` route (was `PlaceholderScreen`) now renders `ViewKudoScreen` (`src/screens/kudos/view-kudo/`). Displays a single kudo full-screen via a shared `KudosCard` in a new `variant: 'detail'` mode: full body (no truncation), photos shown, "Xem chi tiết" action hidden. Handles loading, error, and not-found states. Anonymous sender supported.
+- **Data hook** — `src/data/use-kudo-detail.ts` (`useKudoDetail(kudoId)`) backed by `fetchKudoById(kudoId)` in `kudos-queries-feed.ts`. `queryKeys.kudoDetail(kudoId)` added to `src/data/query-keys.ts`.
+- **`useToggleHeart` extended** — optimistic update and rollback now also patch the `kudoDetail` cache entry, keeping the detail card heart state in sync with the feed without a separate refetch.
+- **i18n** — `kudos.detail.*` keys (`header`, `loading`, `not_found`, `error`) and `kudos.card.anonymous_sender` added to VN and EN translations.
+
+### Changed
+
+- **Anonymous sender display** — `KudosCard` now shows the sender's nickname with a "Người gửi ẩn danh" / "Anonymous sender" subtitle instead of masking the sender name to "???". Affects the All-Kudos feed and the new detail screen app-wide.
+- **`KudosDetail` route wired** — `AppStack` `KudosDetail` destination switched from `PlaceholderScreen` to `ViewKudoScreen`. Entry points: `KudosCard` "Xem chi tiết" action, Home screen, and three notification types (`kudos_received`, `heart_received`, `secret_box`).
+
+> No database migration. Gates: tsc 0 errors, jest 965/965 (63 suites).
+
+---
+
 ## [1.0.5] — 2026-06-28
 
 ### Added

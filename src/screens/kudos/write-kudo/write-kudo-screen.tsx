@@ -26,9 +26,11 @@ import {
   AnonymousNicknameField,
   WriteKudoActions,
 } from './components';
+import { useNavigation } from '@react-navigation/native';
 import { RecipientDropdown } from './components/recipient-dropdown';
 import { RichTextEditor } from './components/rich-text-editor';
 import { useWriteKudoForm } from './use-write-kudo-form';
+import type { AppStackNavigationProp } from '../../../navigation/types';
 
 const FONT = 'Montserrat';
 
@@ -36,6 +38,7 @@ const FONT = 'Montserrat';
 
 export function WriteKudoScreen(): React.JSX.Element {
   const form = useWriteKudoForm();
+  const navigation = useNavigation<AppStackNavigationProp>();
 
   return (
     <ImageBackground
@@ -102,6 +105,9 @@ export function WriteKudoScreen(): React.JSX.Element {
               selection={form.selection}
               onSelectionChange={form.setSelection}
               onFormat={form.handleFormat}
+              onCommunityStandards={() =>
+                navigation.navigate('CommunityStandards')
+              }
             />
             {form.errors.message ? (
               <Text style={styles.errorText}>{form.errors.message}</Text>

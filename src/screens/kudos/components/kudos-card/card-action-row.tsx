@@ -87,21 +87,24 @@ export function CardActionRow({
           />
         </TouchableOpacity>
 
-        {/* Xem chi tiết — node 89:3026: 90×24, text + arrow */}
-        <TouchableOpacity
-          style={styles.detailBtn}
-          onPress={onDetail}
-          accessibilityRole="button"
-          accessibilityLabel={t('kudos.card.view_detail')}>
-          <Text style={styles.btnLabel}>{t('kudos.card.view_detail')}</Text>
-          <Image
-            source={ARROW_ICON}
-            style={styles.btnIcon}
-            resizeMode="contain"
-            tintColor={COLORS.dark}
-            accessibilityElementsHidden
-          />
-        </TouchableOpacity>
+        {/* Xem chi tiết — node 89:3026: 90×24, text + arrow.
+            Hidden when no handler (e.g. the View-kudo detail screen itself). */}
+        {onDetail ? (
+          <TouchableOpacity
+            style={styles.detailBtn}
+            onPress={onDetail}
+            accessibilityRole="button"
+            accessibilityLabel={t('kudos.card.view_detail')}>
+            <Text style={styles.btnLabel}>{t('kudos.card.view_detail')}</Text>
+            <Image
+              source={ARROW_ICON}
+              style={styles.btnIcon}
+              resizeMode="contain"
+              tintColor={COLORS.dark}
+              accessibilityElementsHidden
+            />
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from '../../../../i18n/i18n-context';
 import { COLORS, FONT } from './kudos-card.styles';
 
 // Give→receive connector arrow (node 89:2952→89:2953, 16x16) — dark navy asset
@@ -35,7 +36,10 @@ function PersonBlock({
   anonymous = false,
   onPress,
 }: PersonProps): React.JSX.Element {
-  const displayName = anonymous ? '???' : name;
+  const { t } = useTranslation();
+  // Anonymous: show the chosen nickname (passed in `name`) + an "anonymous
+  // sender" subtitle, with a masked (default) avatar.
+  const displayName = name;
   const displayAvatar = anonymous ? null : avatarUrl;
 
   return (
@@ -65,24 +69,31 @@ function PersonBlock({
       {/* Info column — node 89:2599, gap 4 */}
       <View style={personStyles.info}>
         <Text style={personStyles.name} numberOfLines={1}>{displayName}</Text>
-        {/* Code + badge on ONE row (node 89:2599 second child) */}
-        <View style={personStyles.roleRow}>
+        {/* Code + badge on ONE row (node 89:2599 second child).
+            Anonymous sender shows an "anonymous sender" subtitle instead. */}
+        {anonymous ? (
           <Text style={personStyles.role} numberOfLines={1}>
-            {roleCode}
+            {t('kudos.card.anonymous_sender')}
           </Text>
-          {badge ? (
-            BADGE_IMAGES[badge] ? (
-              <Image
-                source={BADGE_IMAGES[badge]}
-                style={personStyles.badge}
-                resizeMode="contain"
-                accessibilityLabel={badge}
-              />
-            ) : (
-              <Text style={personStyles.role} numberOfLines={1}>{badge}</Text>
-            )
-          ) : null}
-        </View>
+        ) : (
+          <View style={personStyles.roleRow}>
+            <Text style={personStyles.role} numberOfLines={1}>
+              {roleCode}
+            </Text>
+            {badge ? (
+              BADGE_IMAGES[badge] ? (
+                <Image
+                  source={BADGE_IMAGES[badge]}
+                  style={personStyles.badge}
+                  resizeMode="contain"
+                  accessibilityLabel={badge}
+                />
+              ) : (
+                <Text style={personStyles.role} numberOfLines={1}>{badge}</Text>
+              )
+            ) : null}
+          </View>
+        )}
         {starTier > 0 ? (
           <Text style={personStyles.stars} accessibilityLabel={`${starTier} star tier`}>
             {'★'.repeat(starTier)}

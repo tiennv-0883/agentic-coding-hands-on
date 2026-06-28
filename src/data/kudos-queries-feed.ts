@@ -125,6 +125,35 @@ export async function fetchAllKudos(
   return rows.map(row => mapKudoToView(row, currentSunnerId, likedIds));
 }
 
+/**
+ * Fetch a single kudo by id with the same joins as the feed (sender/receiver/
+ * hashtags) + the current user's liked state. Returns null when not found
+ * (or hidden / soft-deleted). Used by the View-kudo detail screen.
+ */
+export async function fetchKudoById(kudoId: string): Promise<KudosView | null> {
+  const { data, error } = await supabase
+    .from('kudos')
+    .select(
+      `id, sender_id, receiver_id, title, body, is_anonymous, anonymous_nickname,
+       heart_count, photo_urls, status, created_at, deleted_at,
+       sender:sunners!kudos_sender_id_fkey(id, full_name, role_code, avatar_url, kudos_received_count, unique_sender_count, department_id),
+       receiver:sunners!kudos_receiver_id_fkey(id, full_name, role_code, avatar_url, kudos_received_count, unique_sender_count, department_id),
+       kudo_hashtags(hashtag_id, hashtags(tag))`
+    )
+    .eq('id', kudoId)
+    .is('deleted_at', null)
+    .eq('status', 'active')
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+
+  const currentSunnerId = await getCurrentSunnerId();
+  const likedIds = await getLikedKudoIds([data.id as string]);
+
+  return mapKudoToView(data, currentSunnerId, likedIds);
+}
+
 /** Fetch all hashtags for filter dropdowns. */
 export async function fetchHashtags(): Promise<Hashtag[]> {
   const { data, error } = await supabase

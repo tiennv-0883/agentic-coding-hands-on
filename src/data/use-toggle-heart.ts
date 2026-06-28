@@ -31,6 +31,32 @@ function applyOptimistic(list: KudosView[], kudoId: string): KudosView[] {
   });
 }
 
+// ─── single-object (kudoDetail) variants ──────────────────────────────────────
+
+/** Optimistically flip a single cached KudosView (View-kudo detail cache). */
+function applyOptimisticOne(
+  kudo: KudosView | null | undefined,
+  kudoId: string,
+): KudosView | null {
+  if (!kudo || kudo.kudoId !== kudoId) return kudo ?? null;
+  const liked = !kudo.liked;
+  return {
+    ...kudo,
+    liked,
+    heartCount: liked ? kudo.heartCount + 1 : Math.max(0, kudo.heartCount - 1),
+  };
+}
+
+/** Patch a single cached KudosView with the authoritative RPC result. */
+function applyResultOne(
+  kudo: KudosView | null | undefined,
+  kudoId: string,
+  result: ToggleHeartResult,
+): KudosView | null {
+  if (!kudo || kudo.kudoId !== kudoId) return kudo ?? null;
+  return { ...kudo, liked: result.liked, heartCount: result.heart_count };
+}
+
 // ─── hook ──────────────────────────────────────────────────────────────────────
 
 export interface UseToggleHeartResult {
@@ -56,7 +82,10 @@ export function useToggleHeart(): UseToggleHeartResult {
     ToggleHeartResult,
     Error,
     string,
-    { snapshots: Map<string, KudosView[]> }
+    {
+      snapshots: Map<string, KudosView[]>;
+      detailSnapshots: Map<string, KudosView | null>;
+    }
   >({
     mutationFn: (kudoId: string) => toggleHeart(kudoId),
 
@@ -64,8 +93,10 @@ export function useToggleHeart(): UseToggleHeartResult {
       // Cancel any in-flight refetches so they don't overwrite our optimistic data.
       await queryClient.cancelQueries({ queryKey: ['highlightKudos'] });
       await queryClient.cancelQueries({ queryKey: ['allKudos'] });
+      await queryClient.cancelQueries({ queryKey: ['kudoDetail'] });
 
       const snapshots = new Map<string, KudosView[]>();
+      const detailSnapshots = new Map<string, KudosView | null>();
 
       // Snapshot + patch every cached highlight/allKudos variant.
       queryClient.getQueriesData<KudosView[]>({ queryKey: ['highlightKudos'] }).forEach(
@@ -84,7 +115,18 @@ export function useToggleHeart(): UseToggleHeartResult {
         },
       );
 
-      return { snapshots };
+      // Single-object View-kudo detail caches.
+      queryClient
+        .getQueriesData<KudosView | null>({ queryKey: ['kudoDetail'] })
+        .forEach(([key, data]) => {
+          detailSnapshots.set(JSON.stringify(key), data ?? null);
+          queryClient.setQueryData<KudosView | null>(
+            key,
+            applyOptimisticOne(data, kudoId),
+          );
+        });
+
+      return { snapshots, detailSnapshots };
     },
 
     onSuccess: (result, kudoId) => {
@@ -102,12 +144,24 @@ export function useToggleHeart(): UseToggleHeartResult {
           queryClient.setQueryData<KudosView[]>(key, applyHeartResult(data, kudoId, result));
         },
       );
+
+      queryClient
+        .getQueriesData<KudosView | null>({ queryKey: ['kudoDetail'] })
+        .forEach(([key, data]) => {
+          queryClient.setQueryData<KudosView | null>(
+            key,
+            applyResultOne(data, kudoId, result),
+          );
+        });
     },
 
     onError: (_err, _kudoId, context) => {
       // Roll back all patched caches to the pre-mutation snapshot.
       if (!context) return;
       context.snapshots.forEach((data, keyStr) => {
+        queryClient.setQueryData(JSON.parse(keyStr), data);
+      });
+      context.detailSnapshots.forEach((data, keyStr) => {
         queryClient.setQueryData(JSON.parse(keyStr), data);
       });
     },

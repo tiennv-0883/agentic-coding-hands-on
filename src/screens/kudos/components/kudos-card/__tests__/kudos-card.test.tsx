@@ -81,9 +81,15 @@ describe('KudosCard', () => {
     });
 
     it('renders Copy Link and Xem chi tiết buttons', async () => {
-      const { getByText } = await renderCard();
+      const onDetail = jest.fn();
+      const { getByText } = await renderCard({ onDetail });
       getByText('Copy Link');
       getByText('Xem chi tiết');
+    });
+
+    it('hides Xem chi tiết button when onDetail is undefined', async () => {
+      const { queryByText } = await renderCard({ onDetail: undefined });
+      expect(queryByText('Xem chi tiết')).toBeNull();
     });
   });
 
@@ -94,6 +100,34 @@ describe('KudosCard', () => {
         photoUrls: ['https://example.com/photo.jpg'],
       });
       expect(queryByRole('imagebutton')).toBeNull();
+    });
+  });
+
+  describe('detail variant', () => {
+    it('renders full body with no truncation', async () => {
+      const longBody = 'A'.repeat(500);
+      const { getByText } = await renderCard({
+        variant: 'detail',
+        body: longBody,
+      });
+      getByText(longBody);
+    });
+
+    it('renders photo thumbnails when photoUrls provided', async () => {
+      const { getAllByRole } = await renderCard({
+        variant: 'detail',
+        photoUrls: [
+          'https://example.com/1.jpg',
+          'https://example.com/2.jpg',
+        ],
+      });
+      const photos = getAllByRole('imagebutton');
+      expect(photos).toHaveLength(2);
+    });
+
+    it('hides Xem chi tiết button', async () => {
+      const { queryByText: query } = await renderCard({ variant: 'detail' });
+      expect(query('Xem chi tiết')).toBeNull();
     });
   });
 
@@ -119,13 +153,14 @@ describe('KudosCard', () => {
     });
 
     it('masks sender name when isAnonymous=true', async () => {
-      const { queryByText, getByText } = await renderCard({
+      const { getByText } = await renderCard({
         variant: 'feed',
         sender: { name: 'Secret Person', roleCode: 'XYZ' },
         isAnonymous: true,
       });
-      expect(queryByText('Secret Person')).toBeNull();
-      getByText('???');
+      // Anonymous: shows the nickname (passed in name) + anonymous subtitle
+      getByText('Secret Person');
+      getByText('Người gửi ẩn danh');
     });
 
     it('shows sender name when isAnonymous=false', async () => {

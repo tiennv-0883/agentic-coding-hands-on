@@ -118,6 +118,7 @@ describe('ProfileScreen', () => {
       onSearch: jest.fn(),
       onBell: jest.fn(),
       onOpenSecretBox: jest.fn(),
+      onAccount: jest.fn(),
     });
   });
 
@@ -191,6 +192,7 @@ describe('ProfileScreen', () => {
         onSearch: jest.fn(),
         onBell: jest.fn(),
         onOpenSecretBox: jest.fn(),
+        onAccount: jest.fn(),
       });
 
       const { root } = await renderScreen(<ProfileScreen />);
@@ -244,6 +246,7 @@ describe('ProfileScreen', () => {
         onSearch: jest.fn(),
         onBell: jest.fn(),
         onOpenSecretBox: jest.fn(),
+        onAccount: jest.fn(),
       });
 
       const { getByLabelText } = await renderScreen(<ProfileScreen />);
@@ -285,6 +288,7 @@ describe('ProfileScreen', () => {
         onSearch: jest.fn(),
         onBell: jest.fn(),
         onOpenSecretBox: jest.fn(),
+        onAccount: jest.fn(),
       });
 
       const { queryByLabelText } = await renderScreen(<ProfileScreen />);
@@ -326,6 +330,7 @@ describe('ProfileScreen', () => {
         onSearch: jest.fn(),
         onBell: jest.fn(),
         onOpenSecretBox: jest.fn(),
+        onAccount: jest.fn(),
       });
 
       const { getByText } = await renderScreen(<ProfileScreen />);
@@ -385,6 +390,7 @@ describe('ProfileScreen', () => {
         onSearch: jest.fn(),
         onBell: jest.fn(),
         onOpenSecretBox: jest.fn(),
+        onAccount: jest.fn(),
       });
 
       const { queryByText } = await renderScreen(<ProfileScreen />);
@@ -457,6 +463,7 @@ describe('ProfileScreen', () => {
         onSearch: jest.fn(),
         onBell: jest.fn(),
         onOpenSecretBox: jest.fn(),
+        onAccount: jest.fn(),
       });
 
       const { getByText } = await renderScreen(<ProfileScreen />);
@@ -504,6 +511,7 @@ describe('ProfileScreen', () => {
         onSearch: jest.fn(),
         onBell: jest.fn(),
         onOpenSecretBox: jest.fn(),
+        onAccount: jest.fn(),
       });
 
       const { getByText } = await renderScreen(<ProfileScreen />);

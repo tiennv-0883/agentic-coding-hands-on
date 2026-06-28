@@ -68,7 +68,7 @@ export function NotificationsScreen(): React.JSX.Element {
   );
 
   const onPressStandards = useCallback(() => {
-    navigation.navigate('CommunityRules');
+    navigation.navigate('CommunityStandards');
   }, [navigation]);
 
   const renderItem = useCallback(

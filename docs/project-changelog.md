@@ -2,6 +2,21 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [0.8.0] — 2026-06-28
+
+### Added
+
+- **Profile screen** — `src/screens/profile/profile-screen.tsx` is now fully implemented (was `PlaceholderScreen`). Sections: profile header (avatar / name / team / badge), decorative icon collection (placeholder, no table), personal stats block (reused from existing stats components), and a received/sent-filtered kudos list with tab toggle.
+- **Profile tab wired** — `MainTabs` Profile tab now renders `ProfileScreen` (previously `PlaceholderScreen`).
+- **Data layer** — three new hooks/queries:
+  - `src/data/use-current-sunner.ts` — `useCurrentSunner()` fetches the authenticated user's `sunners` row; `toBadgeLabel` re-exported from `kudos-map.ts` for badge display.
+  - `src/data/kudos-queries-profile.ts` — `fetchMyKudos(mode)` queries kudos by received/sent mode for the current user (existing `sunners`/`kudos` tables, no schema change).
+  - `src/data/use-my-kudos.ts` — `useMyKudos(mode)` paginated hook driving the Profile kudos list.
+- **Query keys** — `currentSunner` and `myKudos(mode)` keys added to `src/data/query-keys.ts`.
+- **i18n** — `profile.*` keys added to VN and EN translations. No new tables or migrations (uses existing `sunners`/`kudos` tables + RLS).
+
+---
+
 ## [0.7.5] — 2026-06-27
 
 ### Added

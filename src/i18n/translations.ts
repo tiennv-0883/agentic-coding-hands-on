@@ -116,6 +116,11 @@ export const translations: Record<Language, Translations> = {
     'award.detail.value_tbd': 'Đang cập nhật',
     'award.detail.error': 'Không tải được giải thưởng. Vui lòng thử lại.',
     'award.detail.retry': 'Thử lại',
+    'profile.section_label': 'Sun* Annual Awards 2025',
+    'profile.section_title': 'KUDOS',
+    'profile.icon_collection': 'Bộ sưu tập icon của tôi',
+    'profile.filter_received': 'Đã nhận',
+    'profile.filter_sent': 'Đã gửi',
   },
   EN: {
     'login.description': 'Start your journey with SAA 2025.\nLog in to explore!',
@@ -225,5 +230,10 @@ export const translations: Record<Language, Translations> = {
     'award.detail.value_tbd': 'To be updated',
     'award.detail.error': 'Could not load awards. Please try again.',
     'award.detail.retry': 'Retry',
+    'profile.section_label': 'Sun* Annual Awards 2025',
+    'profile.section_title': 'KUDOS',
+    'profile.icon_collection': 'My icon collection',
+    'profile.filter_received': 'Received',
+    'profile.filter_sent': 'Sent',
   },
 };

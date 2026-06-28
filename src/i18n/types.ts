@@ -113,6 +113,11 @@ export interface Translations {
   'award.detail.value_tbd': string;
   'award.detail.error': string;
   'award.detail.retry': string;
+  'profile.section_label': string;
+  'profile.section_title': string;
+  'profile.icon_collection': string;
+  'profile.filter_received': string;
+  'profile.filter_sent': string;
 }
 
 export type TranslationKey = keyof Translations;

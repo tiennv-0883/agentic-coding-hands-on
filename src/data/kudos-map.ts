@@ -15,7 +15,7 @@ function toStarTier(kudosReceivedCount: number): StarTier {
 
 // ─── badge label ──────────────────────────────────────────────────────────────
 
-function toBadgeLabel(kudosReceivedCount: number): string | undefined {
+export function toBadgeLabel(kudosReceivedCount: number): string | undefined {
   if (kudosReceivedCount >= 50) return 'Legend Hero';
   if (kudosReceivedCount >= 20) return 'Rising Hero';
   return undefined;

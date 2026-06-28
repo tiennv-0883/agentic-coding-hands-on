@@ -26,4 +26,8 @@ export const queryKeys = {
   sunnerSearchPaged: (query: string) => ['sunnerSearchPaged', query] as const,
   /** Current user's recent sunner searches (Search screen default state). */
   recentSearches: () => ['recentSearches'] as const,
+  /** Current authenticated sunner profile (Profile screen header). */
+  currentSunner: () => ['currentSunner'] as const,
+  /** Current user's received/sent kudos (Profile screen list). */
+  myKudos: (mode: string) => ['myKudos', mode] as const,
 } as const;

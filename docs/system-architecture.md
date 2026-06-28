@@ -62,7 +62,7 @@ AppStack (NativeStack)
     ├── Home       → HomeScreen           label "SAA 2025"
     ├── Awards     → AwardDetailScreen     label "Awards"   (defaults to first award)
     ├── Kudos      → KudosScreen          label "Kudos"
-    └── Profile    → PlaceholderScreen    label "Profile"
+    └── Profile    → ProfileScreen        label "Profile"
 ├── KudosProfile    → KudosProfileScreen  (stack destination, over tab bar)
 ├── Search          → SearchScreen         (stack destination, over tab bar — sunner search)
 ├── Notifications   → PlaceholderScreen
@@ -178,6 +178,9 @@ src/data/
 ├── use-search-sunners-paged.ts — useSearchSunnersPaged(query) → infinite-scroll sunner search (10/page) for Search screen
 ├── recent-searches.ts        — fetchRecentSearches(), upsertRecentSearch(), deleteRecentSearch() Supabase calls
 ├── use-recent-searches.ts    — useRecentSearches(), useRecordRecentSearch(), useRemoveRecentSearch() hooks (backed by recent_searches table)
+├── use-current-sunner.ts     — useCurrentSunner() → current user's Sunner row + badge label (via toBadgeLabel)
+├── kudos-queries-profile.ts  — fetchMyKudos(mode) → received/sent kudos for the current user
+├── use-my-kudos.ts           — useMyKudos(mode) → paginated received/sent kudos list for Profile screen
 ├── use-create-kudo.ts        — useCreateKudo() → mutation: upload images → insert kudo + hashtags
 ├── write-kudo-validation.ts  — form validation rules for the compose screen
 ├── markdown-format.ts        — markdown utility helpers

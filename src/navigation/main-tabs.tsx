@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/home/home-screen';
 import { SunKudosScreen } from '../screens/kudos/sun-kudos-screen';
 import { AwardDetailScreen } from '../screens/awards';
-import { PlaceholderScreen } from '../screens/placeholder/placeholder-screen';
+import { ProfileScreen } from '../screens/profile';
 import type { MainTabsParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabsParamList>();
@@ -122,9 +122,9 @@ export function MainTabs(): React.JSX.Element {
           tabBarIcon: ({ focused }) => (
             <TabIcon name="Profile" focused={focused} />
           ),
-        }}>
-        {() => <PlaceholderScreen title="Profile" />}
-      </Tab.Screen>
+        }}
+        component={ProfileScreen}
+      />
     </Tab.Navigator>
   );
 }

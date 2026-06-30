@@ -44,7 +44,7 @@ export const translations: Record<Language, Translations> = {
     'home.hero.hours': 'HOURS',
     'home.hero.minutes': 'MINUTES',
     'home.hero.time_label': 'Thời gian: ',
-    'home.hero.time_value': '26/12/2025',
+    'home.hero.time_value': '20/07/2026',
     'home.hero.venue_label': 'Địa điểm: ',
     'home.hero.venue_value': 'Âu Cơ Art Center',
     'home.hero.livestream':
@@ -272,7 +272,7 @@ export const translations: Record<Language, Translations> = {
     'home.hero.hours': 'HOURS',
     'home.hero.minutes': 'MINUTES',
     'home.hero.time_label': 'Date: ',
-    'home.hero.time_value': '26/12/2025',
+    'home.hero.time_value': '20/07/2026',
     'home.hero.venue_label': 'Venue: ',
     'home.hero.venue_value': 'Âu Cơ Art Center',
     'home.hero.livestream': 'Live coverage on Sun* Family Facebook Group',

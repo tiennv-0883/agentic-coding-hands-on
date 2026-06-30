@@ -71,11 +71,11 @@ AppStack (NativeStack)
 ├── KudosOverview   → PlaceholderScreen
 ├── KudosDetail     → ViewKudoScreen        (real — single kudo full-screen; KudosCard variant:'detail' — full body, photos, no "Xem chi tiết" action; loading/error/not-found states; anonymous sender supported; entry points: KudosCard "Xem chi tiết", Home, notification types kudos_received/heart_received/secret_box)
 ├── WriteKudo       → WriteKudoScreen      (real — compose kudo form; accepts optional { recipientId, recipientName } to prefill recipient)
-├── SecretBox       → SecretBoxScreen      (real — opens oldest unopened box via open_secret_box() RPC, reveals reward; all_collected toast when all 6 icons collected)
+├── SecretBox       → SecretBoxScreen      (real — opens oldest unopened box via open_secret_box() RPC; 10-way roll 3:7 badge:gift — badge outcome awards icon + shows glowing circle reveal (gold glow, Figma Ellipse 70) + updates Profile collection; gift outcome shows cosmetic gift image; no all_collected path)
 ├── CommunityRules  → CommunityRulesScreen (real — static Thể lệ content: badge tiers, Secret Box mechanic, National Kudos prize; actions: Đóng / Viết Kudos)
 ├── CommunityStandards → CommunityStandardsScreen (real — static Tiêu chuẩn cộng đồng content, distinct from CommunityRules: header "Tiêu chuẩn chung", ROOT FURTHER wordmark, Community Standards section with 10 violation criteria, Security Standards section; no DB/migration; entry points: content_hidden notification inline link, Write-Kudo editor toolbar)
 ├── Account         → AccountScreen         (real — shows avatar + name + email from Supabase session + Log out button; logout shows confirmation Alert then calls signOut(); loading state while profile resolves; entry point: Profile tab avatar tap via ProfileHeader onAvatarPress)
-├── KudosFeed       → PlaceholderScreen
+├── KudosFeed       → KudosFeedScreen      (real — infinite-scroll feed of KudosCard (feed variant), 10/page via useAllKudosInfinite; entry points: Home FAB S*Kudos button, Sun*Kudos "View all Kudos" action)
 └── AccessDenied    → AccessDeniedScreen
 ```
 
@@ -149,9 +149,9 @@ Apply instructions: `supabase/README.md`.
 **RPCs:**
 
 - `toggle_heart(kudo_id uuid)` — inserts or deletes the calling user's heart on a kudo (upsert/delete pattern); returns the new heart count.
-- `open_secret_box()` — `SECURITY DEFINER`; opens the calling user's oldest unopened box, awards an icon the user does not yet own (no-duplicate), sets `secret_boxes.reward` and `opened_at`. Returns `jsonb { reward text | null, remaining int, all_collected bool }`. When `all_collected` is `true`, `reward` is `null` (all 6 icons already collected). Uses a per-user advisory lock to prevent concurrent opens.
+- `open_secret_box()` — `SECURITY DEFINER`; opens the calling user's oldest unopened box via a 10-way roll (1–10): rolls 1–3 (~30%) = **badge** (awards a not-yet-owned icon and appends it to `sunners.collected_icons`; falls back to gift if all badges already owned), rolls 4–10 (~70%) = **gift** (box opened, no icon awarded). Sets `secret_boxes.reward` and `opened_at`. Returns `jsonb { kind: 'gift'|'badge'|null, reward text | null, remaining int }`. Uses a per-user advisory lock to prevent concurrent opens. (Migration `0024_secret_box_gift_or_badge.sql` — supersedes `0017`.)
 
-Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`, `0014_secret_box_open.sql`, `0015_secret_box_reward_pool.sql` (supersedes 0014's reward pool with SAA badge names), `0016_hero_badge_unique_senders.sql` (adds `unique_sender_count` to `sunners`; backfills from `kudos_received_count`), `0017_secret_box_no_duplicate.sql` (rewrites `open_secret_box()` with no-duplicate logic + per-user advisory lock; seeds 4 more test boxes), `0019_auto_provision_sunner.sql` (adds `handle_new_auth_user` AFTER INSERT trigger on `auth.users` to auto-create a `sunners` row from Google identity metadata; one-time backfill for existing accounts; idempotent via ON CONFLICT on `auth_user_id`).
+Migration files: `supabase/migrations/0003_kudos_schema.sql`, `0004_kudos_seed.sql`, `0007_recent_searches.sql`, `0014_secret_box_open.sql`, `0015_secret_box_reward_pool.sql` (supersedes 0014's reward pool with SAA badge names), `0016_hero_badge_unique_senders.sql` (adds `unique_sender_count` to `sunners`; backfills from `kudos_received_count`), `0017_secret_box_no_duplicate.sql` (rewrites `open_secret_box()` with no-duplicate logic + per-user advisory lock; seeds 4 more test boxes), `0019_auto_provision_sunner.sql` (adds `handle_new_auth_user` AFTER INSERT trigger on `auth.users` to auto-create a `sunners` row from Google identity metadata; one-time backfill for existing accounts; idempotent via ON CONFLICT on `auth_user_id`), `0024_secret_box_gift_or_badge.sql` (rewrites `open_secret_box()` with 7-way gift-or-badge roll; return shape `{ kind, reward, remaining }` — replaces `all_collected` bool).
 
 ### Storage
 
@@ -169,14 +169,14 @@ src/data/
 ├── kudos-types.ts            — Sunner, Department, Hashtag, Kudo, KudoHeart, etc. row types
 ├── queries.ts                — fetchAwards(), fetchFeatureFlagEnabled(), fetchUnreadNotificationCount()
 ├── kudos-queries.ts          — fetchKudosFeed(), fetchHashtags(), fetchKudosStats(), etc.
-├── query-keys.ts             — stable react-query key factory (includes: currentSunner, myKudos, sunnerProfile, sunnerKudos, recentSearches, sunnerSearchPaged, notifications, unreadCount, kudoDetail, …)
+├── query-keys.ts             — stable react-query key factory (includes: currentSunner, myKudos, sunnerProfile, sunnerKudos, recentSearches, sunnerSearchPaged, notifications, unreadCount, kudoDetail, allKudosInfinite, …)
 ├── use-awards.ts             — useAwards() → { awards, isLoading, isError, isEmpty, refetch }
 ├── use-award-detail.ts       — useAwardDetail(awardId?) → selected award for AwardDetailScreen
 ├── use-kudos-flag.ts         — useKudosFlag() → { isKudosEnabled, isLoading, isError }
 ├── use-unread-count.ts       — useUnreadCount() → { unreadCount, hasUnread, isLoading, isError, refetch }
 ├── use-kudos-feed.ts         — useKudosFeed() → paginated kudos list
 ├── use-kudos-hashtags.ts     — useKudosHashtags() → hashtag list for filters
-├── use-kudos-hearts.ts       — useKudosHearts() / useToggleHeart() → heart state + toggle_heart RPC; optimistic update patches both feed and kudoDetail cache
+├── use-kudos-hearts.ts       — useKudosHearts() / useToggleHeart() → heart state + toggle_heart RPC; optimistic update patches feed, kudoDetail, and allKudosInfinite (InfiniteData) cache
 ├── use-kudos-recipients.ts   — useKudosRecipients() → recipients list
 ├── use-kudos-stats.ts        — useKudosStats() → aggregate stats
 ├── use-kudos-secret-box.ts   — useKudosSecretBox() → secret box for current user
@@ -192,7 +192,8 @@ src/data/
 ├── use-notifications.ts      — useNotifications() → list (cap 50), on-focus refetch; backed by notifications table
 ├── use-mark-notifications-read.ts — useMarkNotificationsRead() → { markAll, markOne } mutations; invalidates notifications + unreadCount
 ├── use-kudo-detail.ts        — useKudoDetail(kudoId) → single kudo fetch via fetchKudoById; backed by kudoDetail query key; drives ViewKudoScreen
-├── use-open-secret-box.ts    — useOpenSecretBox() → mutation: call open_secret_box() RPC → returns { reward, remaining }
+├── use-all-kudos.ts          — useAllKudosInfinite() → infinite-scroll all-kudos feed (10/page); backed by allKudosInfinite query key; drives KudosFeedScreen
+├── use-open-secret-box.ts    — useOpenSecretBox() → mutation: call open_secret_box() RPC → returns { kind: 'gift'|'badge'|null, reward, remaining }; updates Profile collection only when kind === 'badge'
 ├── use-create-kudo.ts        — useCreateKudo() → mutation: upload images → insert kudo + hashtags
 ├── write-kudo-validation.ts  — form validation rules for the compose screen
 ├── markdown-format.ts        — markdown utility helpers
@@ -208,7 +209,7 @@ src/data/
 
 ## Countdown
 
-`src/config/event.ts` exports a single `EVENT_DATE` constant (default `2026-12-26T00:00:00+07:00`, ICT explicit). Changing this value updates the Home screen countdown hero automatically — no other files need editing.
+`src/config/event.ts` exports a single `EVENT_DATE` constant (default `2026-07-20T00:00:00+07:00`, ICT explicit). Changing this value updates the Home screen countdown hero automatically — no other files need editing.
 
 `src/screens/home/` contains `useCountdown` which ticks every second against `EVENT_DATE` and returns `{ days, hours, minutes, seconds, ended }`.
 
@@ -219,6 +220,8 @@ src/data/
 Login screen icons (flag images and dropdown arrow) are plain PNG assets under `src/assets/login/` — `vn-flag.png` (20×15), `gb-flag.png` (20×15), `dropdown.png` (10×5) — rendered via React Native `<Image>`.
 
 `react-native-svg` is used at runtime for the Google Sign-In icon and background gradient only. There is no `react-native-svg-transformer`, no metro SVG transformer config, and no `src/svg.d.ts`.
+
+**Video assets:** `src/assets/box/box-not-open.mp4` (~12.8 MB) — looping closed-box animation rendered by `SecretBoxDisplay` via `react-native-video` ^6.19.2 (New Architecture). Playback: muted, autoplay, loop, no controls.
 
 ---
 
@@ -261,7 +264,7 @@ npm install          # or yarn
 cd ios && pod install && cd ..
 ```
 
-> **Note:** Two packages require native linking — `pod install` must be re-run whenever either is first installed or updated: `@react-native-clipboard/clipboard` (Sun*Kudos copy-link) and `react-native-image-picker` (Write-Kudo photo upload). `react-native-markdown-display` is JS-only and does not require `pod install`.
+> **Note:** Three packages require native linking — `pod install` must be re-run whenever any is first installed or updated: `@react-native-clipboard/clipboard` (Sun*Kudos copy-link), `react-native-image-picker` (Write-Kudo photo upload), and `react-native-video` ^6.19.2 / New Architecture (Secret Box idle animation). A full iOS rebuild is required after adding `react-native-video`. `react-native-markdown-display` is JS-only and does not require `pod install`.
 
 ### 5. Enable Google provider in Supabase
 

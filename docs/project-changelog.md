@@ -2,6 +2,52 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [1.3.1] — 2026-06-29
+
+### Fixed
+
+- **Home countdown date corrected** — `src/config/event.ts` `EVENT_DATE` updated from `2026-12-26T00:00:00+07:00` to `2026-07-20T00:00:00+07:00`; `home.hero.time_value` i18n key updated from `26/12/2025` to `20/07/2026` in both VN and EN translations. The two values were previously out of sync (label showed 26/12/2025, countdown targeted 2026-12-26). Regression test added: `src/features/countdown/__tests__/event-date.test.ts` asserts `EVENT_DATE` (ICT-formatted) matches the displayed label for both languages.
+
+---
+
+## [1.3.0] — 2026-06-29
+
+### Changed
+
+- **Secret Box reward model — gift-or-badge 3:7 ratio** — `open_secret_box()` RPC rewritten (migration `0024_secret_box_gift_or_badge.sql`): each open rolls 1–10 — rolls 1–3 (~30%) yield a **badge** (awards a not-yet-owned icon and appends it to `sunners.collected_icons`; falls back to gift if all badges already owned) and rolls 4–10 (~70%) yield a physical **gift** (box opened, no icon awarded; cosmetic gift image shown on reward screen). RPC now returns `{ kind: 'gift' | 'badge' | null, reward, remaining }`. The previous `all_collected` boolean field and the "all collected" toast path are removed.
+- **`useOpenSecretBox` + reward reveal updated** — client parses `kind`; reward screen shows a gift image (cosmetic) for gift outcomes or the awarded badge icon for badge outcomes. Badge outcome displays the icon as a **glowing circle** (gold glow, ~25% from the top of the box, matching Figma Ellipse 70). `sunners.collected_icons` / Profile icon-collection updates **only** when `kind === 'badge'`.
+
+> **Action required:** Apply migration `0024_secret_box_gift_or_badge.sql` to Supabase.
+
+---
+
+## [1.2.0] — 2026-06-29
+
+### Added
+
+- **Secret Box idle video** — `SecretBoxDisplay` (closed-box state) now renders a looping muted autoplay `<Video>` (`src/assets/box/box-not-open.mp4`, ~12.8 MB) via `react-native-video` ^6.19.2 instead of a static placeholder gift icon. Tap-to-open is unchanged; the dimmed spinner overlay during opening is unchanged.
+- **`react-native-video` ^6.19.2** — new native dependency (New Architecture); requires `pod install` + full iOS rebuild after installation. Jest mock added in `jest.setup.ts`.
+
+---
+
+## [1.1.0] — 2026-06-28
+
+### Added
+
+- **KudosFeed screen** — `KudosFeed` route (was `PlaceholderScreen`) now renders `KudosFeedScreen` (`src/screens/kudos/kudos-feed/`). Full-screen infinite-scroll list of `KudosCard` (feed variant), 10 items per page. Entry points: Home FAB S\*Kudos button and the "View all Kudos" action on the Sun\*Kudos screen.
+- **`useAllKudosInfinite` hook** — `src/data/use-all-kudos.ts` wraps `useInfiniteQuery` over `fetchAllKudos`; `queryKeys.allKudosInfinite` added to `src/data/query-keys.ts`.
+- **i18n** — `kudos.feed.header`, `kudos.feed.error`, `kudos.feed.loading`, `kudos.feed.empty`, `kudos.feed.view_all` keys added to VN and EN translations.
+
+### Changed
+
+- **`useToggleHeart` extended** — optimistic update and rollback now also patch the `allKudosInfinite` (`InfiniteData`) cache, keeping heart state in sync on the KudosFeed screen without a separate refetch (joins the existing `kudoDetail` patch introduced in [1.0.6]).
+- **Auth perf** — `fetchAllKudos` (and sibling feed queries) now resolves auth once per page via a `getAuthUserId()` helper; the resolved `authUserId` is passed as an optional param to `getCurrentSunnerId` / `getLikedKudoIds`, eliminating the previous 2-auth-round-trip pattern per page.
+- **`KudosCardProps`** — gains an optional `id` field used as a stable list key on the infinite feed.
+
+> No database migration. Gates: tsc 0 errors, jest 1075/1075 (68 suites).
+
+---
+
 ## [1.0.9] — 2026-06-28
 
 ### Added

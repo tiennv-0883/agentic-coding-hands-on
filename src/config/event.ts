@@ -3,8 +3,8 @@
  * Edit this const to reschedule the event — the countdown hero updates automatically.
  * ICT (UTC+7) offset is explicit so the display matches Vietnam local time.
  *
- * Decision (clarification #3, 2026-06-22): use a future date (2026-12-26) so a live
- * countdown is visible during development. The original design date 2025-12-26 has
- * already passed and would show "Event Ended" immediately.
+ * Event scheduled for 20/07/2026 (ICT). The live countdown hero computes the
+ * remaining time from Date.now() to this target, so it always counts down from
+ * now. Keep the displayed label `home.hero.time_value` (i18n) in sync with this.
  */
-export const EVENT_DATE = new Date('2026-12-26T00:00:00+07:00');
+export const EVENT_DATE = new Date('2026-07-20T00:00:00+07:00');

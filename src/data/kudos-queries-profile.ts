@@ -55,6 +55,29 @@ export async function fetchKudosForSunner(
 }
 
 /**
+ * Exact count of a sunner's received/sent kudos — uses the SAME filters as
+ * fetchKudosForSunner (active, not deleted) so the displayed count always
+ * matches the list source (vs the denormalized sunners.kudos_received_count
+ * score, which does not reflect actual kudo rows).
+ */
+export async function fetchKudosCountForSunner(
+  sunnerId: string,
+  mode: MyKudosMode = 'received',
+): Promise<number> {
+  const column = mode === 'received' ? 'receiver_id' : 'sender_id';
+
+  const { count, error } = await supabase
+    .from('kudos')
+    .select('id', { count: 'exact', head: true })
+    .is('deleted_at', null)
+    .eq('status', 'active')
+    .eq(column, sunnerId);
+
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/**
  * Fetch the current user's kudos (received/sent). Thin wrapper over
  * fetchKudosForSunner resolving the authenticated sunner id first.
  * Returns [] when the user has no sunners row.

@@ -120,11 +120,12 @@ const styles = StyleSheet.create({
   scroll: {
     maxHeight: 228, // panel padding 6*2 = 12, total 240
   },
-  // Each option row
+  // Each option row — full width, text left-aligned (design 6891:20454: row
+  // content flex-start, paddingH 4 inside the panel's 6px padding).
   row: {
     height: 40,
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderRadius: 4,
   },
   // Selected row highlight
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: '#FFFFFF',
-    textAlign: 'center',
+    textAlign: 'left',
   },
   // Selected label — weight 700 + gold glow
   rowLabelSelected: {

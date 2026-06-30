@@ -22,6 +22,7 @@ export function mapKudosViewToCard(
   handlers: KudosCardHandlers,
 ): KudosCardProps {
   return {
+    id: view.kudoId,
     variant,
     sender: {
       name: view.sender.name,

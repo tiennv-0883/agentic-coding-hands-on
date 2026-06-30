@@ -74,6 +74,9 @@ export interface Translations {
   // All-Kudos section — feed
   'kudos.feed.empty': string;
   'kudos.feed.view_all': string;
+  'kudos.feed.header': string;
+  'kudos.feed.error': string;
+  'kudos.feed.loading': string;
   // All-Kudos section — section header
   'kudos.all.section_label': string;
   'kudos.all.section_title': string;
@@ -121,6 +124,7 @@ export interface Translations {
   'profile.section_label': string;
   'profile.section_title': string;
   'profile.icon_collection': string;
+  'profile.icon_collection_of': string;
   'profile.filter_received': string;
   'profile.filter_sent': string;
   'profile.send_kudo_cta': string;
@@ -133,7 +137,6 @@ export interface Translations {
   'secret_box.opening': string;
   'secret_box.reward_congrats': string;
   'secret_box.open_another': string;
-  'secret_box.all_collected': string;
   'secret_box.error': string;
   // Community rules (Thể lệ) screen
   'community_rules.header': string;

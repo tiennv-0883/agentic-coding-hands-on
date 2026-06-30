@@ -1,23 +1,31 @@
-import React from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Video from 'react-native-video';
 import { useTranslation } from '../../../i18n/i18n-context';
 
+// Hand off to the reward screen at this fraction of the open clip (don't wait
+// for the full 100%, so the transition starts while the animation settles).
+const OPEN_HANDOFF_RATIO = 0.9;
+
 const FONT = 'Montserrat';
-// Placeholder gift graphic — the rich box/reward artwork is not exported from
-// MoMorph yet; hand-export later.
-const GIFT_ICON = require('../../../assets/kudos/ic-gift.png');
+// Closed-box loop (idle, node 6885:9443) + open animation played on tap
+// (action bấm mở, node 6885:9572). Both muted videos filling the box.
+const BOX_VIDEO = require('../../../assets/box/box-not-open.mp4');
+const OPEN_VIDEO = require('../../../assets/box/box-click-open.mp4');
 
 interface SecretBoxDisplayProps {
   unopened: number;
   isOpening: boolean;
   onOpen: () => void;
+  /** Fired when the open animation finishes (box-click-open `onEnd`) — the
+   *  parent uses it to gate navigation to the reward screen. */
+  onOpeningEnd?: () => void;
+  /** When false, the looping video is paused (e.g. screen unfocused) to save
+   *  battery/GPU. Defaults to true. */
+  active?: boolean;
+  /** Hold the open-video's last frame (instead of the idle loop) while the
+   *  reward screen fades in over this one — keeps the handoff smooth. */
+  frozen?: boolean;
 }
 
 /**
@@ -32,16 +40,58 @@ export function SecretBoxDisplay({
   unopened,
   isOpening,
   onOpen,
+  onOpeningEnd,
+  active = true,
+  frozen = false,
 }: SecretBoxDisplayProps): React.JSX.Element {
   const { t } = useTranslation();
   const disabled = unopened === 0 || isOpening;
+  // Show the open animation while opening AND while frozen (holding its last
+  // frame during the reward fade-in).
+  const showOpen = isOpening || frozen;
+
+  // Fire the reward handoff once, at ~90% of the open clip (via onProgress),
+  // with onEnd as a fallback. firedRef de-dupes; reset on each new open.
+  const durationRef = useRef(0);
+  const firedRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpening) {
+      firedRef.current = false;
+      durationRef.current = 0;
+    }
+  }, [isOpening]);
+
+  const fireHandoff = useCallback(() => {
+    if (firedRef.current) return;
+    firedRef.current = true;
+    onOpeningEnd?.();
+  }, [onOpeningEnd]);
+
+  const handleOpenLoad = useCallback((data: { duration?: number }) => {
+    durationRef.current = data?.duration ?? 0;
+  }, []);
+
+  const handleOpenProgress = useCallback(
+    (data: { currentTime: number }) => {
+      const dur = durationRef.current;
+      if (dur > 0 && data.currentTime >= dur * OPEN_HANDOFF_RATIO) {
+        fireHandoff();
+      }
+    },
+    [fireHandoff],
+  );
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t('secret_box.title')}</Text>
-      <Text style={styles.subtitle}>
-        {unopened === 0 ? t('secret_box.empty') : t('secret_box.subtitle')}
-      </Text>
+      {/* Fixed-height header zone → the box below sits at a constant distance
+          from the top regardless of the text (matches the reward screen). */}
+      <View style={styles.headerZone}>
+        <Text style={styles.title}>{t('secret_box.title')}</Text>
+        <Text style={styles.subtitle}>
+          {unopened === 0 ? t('secret_box.empty') : t('secret_box.subtitle')}
+        </Text>
+      </View>
 
       <TouchableOpacity
         style={[styles.box, unopened === 0 && styles.boxDisabled]}
@@ -50,31 +100,62 @@ export function SecretBoxDisplay({
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        accessibilityLabel={t('secret_box.subtitle')}>
-        {isOpening ? (
-          // Opening transition ("action bấm mở")
-          <View style={styles.openingGiftWrap}>
-            <Image
-              source={GIFT_ICON}
-              style={[styles.gift, styles.giftDim]}
-              resizeMode="contain"
-            />
-            <ActivityIndicator
-              style={StyleSheet.absoluteFill}
-              color="#FFEA9E"
-              accessibilityLabel={t('secret_box.opening')}
-            />
-          </View>
-        ) : (
-          <Image source={GIFT_ICON} style={styles.gift} resizeMode="contain" />
-        )}
+        accessibilityLabel={
+          isOpening ? t('secret_box.opening') : t('secret_box.subtitle')
+        }>
+        {/* Both videos are mounted and share the exact box frame (same style →
+            identical size), so switching is a smooth opacity swap with NO
+            remount/reload flash. The open clip is preloaded (paused at frame 0)
+            and starts instantly on tap. pointerEvents in style (not as a prop)
+            so taps reliably reach the TouchableOpacity on the New Architecture. */}
+        {/* Idle closed-box loop — underneath; paused while opening. */}
+        <Video
+          testID="box-video-idle"
+          source={BOX_VIDEO}
+          style={[StyleSheet.absoluteFill, styles.video]}
+          resizeMode="cover"
+          repeat
+          muted
+          paused={!active || showOpen}
+          playInBackground={false}
+          disableFocus
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+        {/* Open animation — on top; plays once on tap, holds its last frame
+            while frozen, hidden otherwise. `onEnd` gates navigation. */}
+        <Video
+          testID="box-video-open"
+          source={OPEN_VIDEO}
+          style={[
+            StyleSheet.absoluteFill,
+            styles.video,
+            !showOpen && styles.hidden,
+          ]}
+          resizeMode="cover"
+          repeat={false}
+          muted
+          paused={!active || !showOpen}
+          onLoad={handleOpenLoad}
+          onProgress={handleOpenProgress}
+          progressUpdateInterval={100}
+          onEnd={fireHandoff}
+          playInBackground={false}
+          disableFocus
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
       </TouchableOpacity>
 
-      <View style={styles.countRow}>
-        <Text style={styles.countLabel}>{t('secret_box.unopened_label')}</Text>
-        <Text style={styles.countValue}>
-          {String(unopened).padStart(2, '0')}
-        </Text>
+      {/* Fixed-height footer zone (divider + count) so it never pushes the box. */}
+      <View style={styles.footerZone}>
+        <View style={styles.divider} />
+        <View style={styles.countRow}>
+          <Text style={styles.countLabel}>{t('secret_box.unopened_label')}</Text>
+          <Text style={styles.countValue}>
+            {String(unopened).padStart(2, '0')}
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -83,6 +164,23 @@ export function SecretBoxDisplay({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
+    gap: 16,
+    width: '100%',
+  },
+  // Fixed header/footer zones keep the box at the SAME vertical position as the
+  // reward screen (both layouts have identical total height → identical
+  // centering). Box top is unaffected by the text length.
+  headerZone: {
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  footerZone: {
+    height: 72,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
     gap: 12,
   },
   title: {
@@ -102,45 +200,38 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'center',
   },
+  // Square, borderless box — design node mms_Box image (6885:9441):
+  // borderRadius 0, NO border / background / shadow. The video fills it.
   box: {
     width: 280,
     height: 280,
-    marginTop: 8,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,234,158,0.4)',
-    backgroundColor: '#0A0A0A',
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FFEA9E',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 8,
+    overflow: 'hidden',
   },
   boxDisabled: {
     opacity: 0.4,
   },
-  gift: {
-    width: 120,
-    height: 120,
-    tintColor: '#FFEA9E',
+  // Thin full-width line below the box — design Rectangle 18 (6885:9444):
+  // 1px hairline, color #2E3940.
+  divider: {
+    width: '100%',
+    height: 1,
+    backgroundColor: '#2E3940',
   },
-  // Opening transition — sized wrapper centers the absolute spinner over the gift
-  openingGiftWrap: {
-    width: 120,
-    height: 120,
-    alignItems: 'center',
-    justifyContent: 'center',
+  // Let taps fall through the video to the TouchableOpacity (New Arch-safe).
+  video: {
+    pointerEvents: 'none',
   },
-  giftDim: {
-    opacity: 0.35,
+  // Inactive (open) video kept mounted+preloaded but invisible.
+  hidden: {
+    opacity: 0,
   },
   countRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 8,
   },
   countLabel: {
     fontFamily: FONT,

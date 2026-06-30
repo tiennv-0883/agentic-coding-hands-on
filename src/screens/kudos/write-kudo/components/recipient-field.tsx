@@ -1,5 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+
+const IC_ARROW_DOWN = require('../../../../assets/new/ic-arow-donw.png');
 
 const FONT = 'Montserrat';
 
@@ -44,7 +46,12 @@ export function RecipientField({
           <Text style={styles.icon}>✕</Text>
         </TouchableOpacity>
       ) : (
-        <Text style={styles.icon}>🔍</Text>
+        // Dropdown chevron — ic-arow-donw.png (node I6885:9297;122:5222)
+        <Image
+          source={IC_ARROW_DOWN}
+          style={styles.chevron}
+          accessibilityElementsHidden
+        />
       )}
     </View>
   );
@@ -77,5 +84,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#998C5F',
     marginLeft: 4,
+  },
+  chevron: {
+    width: 16,
+    height: 16,
+    marginLeft: 4,
+    resizeMode: 'contain',
   },
 });

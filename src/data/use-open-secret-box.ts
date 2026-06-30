@@ -8,27 +8,30 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { queryKeys } from './query-keys';
 
+/** Prize kind from the server: a physical gift, a badge, or null (no box). */
+export type PrizeKind = 'gift' | 'badge' | null;
+
 export interface OpenSecretBoxResult {
-  /** Reward icon name (e.g. "Stay Gold"), or null when no new icon was awarded. */
+  /** What was won: 'gift' (no icon) | 'badge' (adds to collection) | null. */
+  kind: PrizeKind;
+  /** Badge name when kind === 'badge'; null for gifts / no box. */
   reward: string | null;
   /** Remaining unopened boxes after this open. */
   remaining: number;
-  /** True when the box opened but all 6 icons are already collected (no new icon). */
-  allCollected: boolean;
 }
 
 async function openSecretBox(): Promise<OpenSecretBoxResult> {
   const { data, error } = await supabase.rpc('open_secret_box');
   if (error) throw error;
   const result = data as {
+    kind?: PrizeKind;
     reward: string | null;
     remaining: number;
-    all_collected?: boolean;
   } | null;
   return {
+    kind: result?.kind ?? null,
     reward: result?.reward ?? null,
     remaining: result?.remaining ?? 0,
-    allCollected: result?.all_collected ?? false,
   };
 }
 
@@ -42,7 +45,11 @@ export function useOpenSecretBox(): UseOpenSecretBoxResult {
   const { mutateAsync, isPending } = useMutation({
     mutationFn: openSecretBox,
     onSuccess: () => {
+      // Refresh the opened/unopened counts AND the current sunner (its
+      // collected_icons read-model updates when a badge is won → Profile
+      // icon-collection reflects it immediately).
       queryClient.invalidateQueries({ queryKey: queryKeys.personalStats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.currentSunner() });
     },
   });
   return { openAsync: mutateAsync, isOpening: isPending };

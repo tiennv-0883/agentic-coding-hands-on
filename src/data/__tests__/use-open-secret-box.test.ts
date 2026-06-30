@@ -18,6 +18,7 @@ jest.mock('../../lib/supabase', () => ({
 jest.mock('../query-keys', () => ({
   queryKeys: {
     personalStats: jest.fn(() => ['personalStats']),
+    currentSunner: jest.fn(() => ['currentSunner']),
   },
 }));
 
@@ -44,9 +45,9 @@ describe('useOpenSecretBox', () => {
   };
 
   describe('openSecretBox function', () => {
-    it('calls supabase.rpc("open_secret_box") and returns result with reward and remaining', async () => {
+    it('calls supabase.rpc("open_secret_box") and returns {kind, reward, remaining}', async () => {
       mockSupabaseRpc.mockResolvedValue({
-        data: { reward: 'Golden Badge', remaining: 3 },
+        data: { kind: 'badge', reward: 'Golden Badge', remaining: 3 },
         error: null,
       });
 
@@ -59,9 +60,9 @@ describe('useOpenSecretBox', () => {
 
       expect(mockSupabaseRpc).toHaveBeenCalledWith('open_secret_box');
       expect(openResult).toEqual({
+        kind: 'badge',
         reward: 'Golden Badge',
         remaining: 3,
-        allCollected: false,
       });
     });
 
@@ -113,9 +114,9 @@ describe('useOpenSecretBox', () => {
       });
 
       expect(openResult).toEqual({
+        kind: null,
         reward: null,
         remaining: 0,
-        allCollected: false,
       });
     });
 
@@ -245,9 +246,9 @@ describe('useOpenSecretBox', () => {
   describe('multiple opens', () => {
     it('can call openAsync multiple times in sequence', async () => {
       const mockResults = [
-        { data: { reward: 'Gold', remaining: 2 }, error: null },
-        { data: { reward: 'Silver', remaining: 1 }, error: null },
-        { data: { reward: 'Bronze', remaining: 0 }, error: null },
+        { data: { kind: 'badge', reward: 'Gold', remaining: 2 }, error: null },
+        { data: { kind: 'gift', reward: null, remaining: 1 }, error: null },
+        { data: { kind: 'badge', reward: 'Bronze', remaining: 0 }, error: null },
       ];
       let callCount = 0;
       mockSupabaseRpc.mockImplementation(() => {
@@ -266,9 +267,9 @@ describe('useOpenSecretBox', () => {
       });
 
       expect(results).toEqual([
-        { reward: 'Gold', remaining: 2, allCollected: false },
-        { reward: 'Silver', remaining: 1, allCollected: false },
-        { reward: 'Bronze', remaining: 0, allCollected: false },
+        { kind: 'badge', reward: 'Gold', remaining: 2 },
+        { kind: 'gift', reward: null, remaining: 1 },
+        { kind: 'badge', reward: 'Bronze', remaining: 0 },
       ]);
     });
   });

@@ -22,6 +22,7 @@ jest.mock('../../../data/use-sunner-profile', () => ({
 
 jest.mock('../../../data/use-my-kudos', () => ({
   useSunnerKudos: jest.fn(),
+  useSunnerKudosCount: jest.fn(() => 0),
 }));
 
 jest.mock('../../../data/use-toggle-heart', () => ({
@@ -39,7 +40,7 @@ jest.mock('../../../features/kudos/toast', () => ({
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from '../../../i18n/i18n-context';
 import { useSunnerProfile } from '../../../data/use-sunner-profile';
-import { useSunnerKudos } from '../../../data/use-my-kudos';
+import { useSunnerKudos, useSunnerKudosCount } from '../../../data/use-my-kudos';
 import { useToggleHeart } from '../../../data/use-toggle-heart';
 import { copyKudoLink } from '../../../features/kudos/copy-link';
 import { useToast } from '../../../features/kudos/toast';
@@ -49,6 +50,7 @@ const mockUseRoute = useRoute as jest.Mock;
 const mockUseTranslation = useTranslation as jest.Mock;
 const mockUseSunnerProfile = useSunnerProfile as jest.Mock;
 const mockUseSunnerKudos = useSunnerKudos as jest.Mock;
+const mockUseSunnerKudosCount = useSunnerKudosCount as jest.Mock;
 const mockUseToggleHeart = useToggleHeart as jest.Mock;
 const mockCopyKudoLink = copyKudoLink as jest.Mock;
 const mockUseToast = useToast as jest.Mock;
@@ -212,6 +214,18 @@ describe('useOtherProfile', () => {
       await renderHook(() => useOtherProfile());
 
       expect(mockUseSunnerKudos).toHaveBeenCalledWith('sunner-123', 'received');
+    });
+
+    it('exposes the live receivedCount from useSunnerKudosCount (not the score)', async () => {
+      mockUseSunnerKudosCount.mockReturnValue(3);
+
+      const { result } = await renderHook(() => useOtherProfile());
+
+      expect(mockUseSunnerKudosCount).toHaveBeenCalledWith(
+        'sunner-123',
+        'received',
+      );
+      expect(result.current.receivedCount).toBe(3);
     });
   });
 

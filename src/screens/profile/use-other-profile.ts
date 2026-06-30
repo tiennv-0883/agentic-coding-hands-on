@@ -11,7 +11,7 @@ import type {
 } from '../../navigation/types';
 import { useTranslation } from '../../i18n/i18n-context';
 import { useSunnerProfile, type SunnerProfile } from '../../data/use-sunner-profile';
-import { useSunnerKudos } from '../../data/use-my-kudos';
+import { useSunnerKudos, useSunnerKudosCount } from '../../data/use-my-kudos';
 import { useToggleHeart } from '../../data/use-toggle-heart';
 import { copyKudoLink } from '../../features/kudos/copy-link';
 import { useToast } from '../../features/kudos/toast';
@@ -22,6 +22,8 @@ export interface UseOtherProfileResult {
   sunnerId: string;
   profile: SunnerProfile | null;
   kudos: KudosView[];
+  /** Exact received-kudos count (matches the list, not the denormalized score). */
+  receivedCount: number;
   kudosLoading: boolean;
   cardHandlers: KudosCardHandlers;
   onSendKudo: () => void;
@@ -40,6 +42,7 @@ export function useOtherProfile(): UseOtherProfileResult {
 
   const { profile } = useSunnerProfile(sunnerId);
   const { kudos, isLoading: kudosLoading } = useSunnerKudos(sunnerId, 'received');
+  const receivedCount = useSunnerKudosCount(sunnerId, 'received');
 
   const onSendKudo = useCallback(() => {
     navigation.navigate('WriteKudo', {
@@ -77,6 +80,7 @@ export function useOtherProfile(): UseOtherProfileResult {
     sunnerId,
     profile,
     kudos,
+    receivedCount,
     kudosLoading,
     cardHandlers,
     onSendKudo,

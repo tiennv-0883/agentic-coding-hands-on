@@ -162,6 +162,104 @@ describe('SecretBoxDisplay', () => {
     });
   });
 
+  describe('box video', () => {
+    // Videos are accessibility-hidden, so queries must opt into hidden elements.
+    const opts = { includeHiddenElements: true } as const;
+
+    it('plays the idle loop (not paused) when active and not opening', async () => {
+      const { getByTestId } = await render(
+        <SecretBoxDisplay unopened={5} isOpening={false} onOpen={mockOnOpen} />,
+      );
+      const idle = getByTestId('box-video-idle', opts);
+      expect(idle.props.paused).toBe(false);
+      expect(idle.props.repeat).toBe(true); // idle loops
+    });
+
+    it('pauses the idle loop when active === false (screen unfocused)', async () => {
+      const { getByTestId } = await render(
+        <SecretBoxDisplay
+          unopened={5}
+          isOpening={false}
+          onOpen={mockOnOpen}
+          active={false}
+        />,
+      );
+      expect(getByTestId('box-video-idle', opts).props.paused).toBe(true);
+    });
+
+    it('renders both stacked videos with the same fill style (same size)', async () => {
+      const { getByTestId } = await render(
+        <SecretBoxDisplay unopened={5} isOpening={false} onOpen={mockOnOpen} />,
+      );
+      expect(getByTestId('box-video-idle', opts)).toBeTruthy();
+      expect(getByTestId('box-video-open', opts)).toBeTruthy();
+    });
+
+    it('when opening: idle pauses, open plays once with progress/end handlers', async () => {
+      const onOpeningEnd = jest.fn();
+      const { getByTestId } = await render(
+        <SecretBoxDisplay
+          unopened={5}
+          isOpening={true}
+          onOpen={mockOnOpen}
+          onOpeningEnd={onOpeningEnd}
+        />,
+      );
+      expect(getByTestId('box-video-idle', opts).props.paused).toBe(true);
+      const open = getByTestId('box-video-open', opts);
+      expect(open.props.paused).toBe(false); // playing
+      expect(open.props.repeat).toBe(false); // plays once
+      expect(typeof open.props.onProgress).toBe('function');
+      expect(typeof open.props.onEnd).toBe('function');
+    });
+
+    it('hands off at ~90% of the open clip (once), via onProgress', async () => {
+      const onOpeningEnd = jest.fn();
+      const { getByTestId } = await render(
+        <SecretBoxDisplay
+          unopened={5}
+          isOpening={true}
+          onOpen={mockOnOpen}
+          onOpeningEnd={onOpeningEnd}
+        />,
+      );
+      const open = getByTestId('box-video-open', opts);
+      open.props.onLoad({ duration: 2 }); // 90% = 1.8s
+
+      open.props.onProgress({ currentTime: 1.5 }); // < 90% → no handoff
+      expect(onOpeningEnd).not.toHaveBeenCalled();
+
+      open.props.onProgress({ currentTime: 1.85 }); // ≥ 90% → handoff
+      expect(onOpeningEnd).toHaveBeenCalledTimes(1);
+
+      // De-duped: further progress + onEnd do not fire again.
+      open.props.onProgress({ currentTime: 1.95 });
+      open.props.onEnd();
+      expect(onOpeningEnd).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the open video paused (preloaded) while idle', async () => {
+      const { getByTestId } = await render(
+        <SecretBoxDisplay unopened={5} isOpening={false} onOpen={mockOnOpen} />,
+      );
+      expect(getByTestId('box-video-open', opts).props.paused).toBe(true);
+    });
+
+    it('frozen holds the open video (last frame) even when not opening', async () => {
+      const { getByTestId } = await render(
+        <SecretBoxDisplay
+          unopened={5}
+          isOpening={false}
+          frozen={true}
+          onOpen={mockOnOpen}
+        />,
+      );
+      // Open video shown (not paused-as-idle); idle loop paused underneath.
+      expect(getByTestId('box-video-open', opts).props.paused).toBe(false);
+      expect(getByTestId('box-video-idle', opts).props.paused).toBe(true);
+    });
+  });
+
   describe('onOpen press handler', () => {
     it('calls onOpen when box is pressed and enabled', async () => {
       const { getByRole } = await render(

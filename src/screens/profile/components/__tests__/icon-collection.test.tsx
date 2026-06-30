@@ -18,8 +18,53 @@ jest.mock('../../../../i18n/i18n-context', () => ({
 }));
 
 describe('IconCollection', () => {
+  const ALL_ICONS = [
+    'Revival',
+    'Touch of Light',
+    'Stay Gold',
+    'Flow to Horizon',
+    'Beyond the Boundary',
+    'Root Further',
+  ];
+
   describe('slot rendering', () => {
-    it('renders exactly 6 placeholder slots', async () => {
+    it('always renders exactly 6 slots regardless of collected count', async () => {
+      const { getAllByTestId } = await render(<IconCollection collected={[]} />);
+      expect(getAllByTestId('icon-slot')).toHaveLength(6);
+    });
+
+    it('renders all 6 named labels when every badge is collected', async () => {
+      const { getByText } = await render(
+        <IconCollection collected={ALL_ICONS} />,
+      );
+      [
+        'REVIVAL',
+        'TOUCH OF LIGHT',
+        'STAY GOLD',
+        'FLOW TO HORIZON',
+        'BEYOND THE BOUNDARY',
+        'ROOT FURTHER',
+      ].forEach(label => expect(getByText(label)).toBeTruthy());
+    });
+
+    it('shows NO badge labels when nothing is collected (empty slots)', async () => {
+      const { queryByText } = await render(<IconCollection collected={[]} />);
+      ['REVIVAL', 'STAY GOLD', 'ROOT FURTHER'].forEach(label =>
+        expect(queryByText(label)).toBeNull(),
+      );
+    });
+
+    it('shows only the collected badges, case-insensitively', async () => {
+      const { getByText, queryByText } = await render(
+        <IconCollection collected={['stay gold', 'REVIVAL']} />,
+      );
+      expect(getByText('STAY GOLD')).toBeTruthy();
+      expect(getByText('REVIVAL')).toBeTruthy();
+      expect(queryByText('ROOT FURTHER')).toBeNull();
+      expect(queryByText('TOUCH OF LIGHT')).toBeNull();
+    });
+
+    it('renders 6 slots even with no props (defaults to empty)', async () => {
       const { getAllByTestId } = await render(<IconCollection />);
       expect(getAllByTestId('icon-slot')).toHaveLength(6);
     });
@@ -34,6 +79,26 @@ describe('IconCollection', () => {
       const { getAllByTestId } = await render(<IconCollection />);
       const slots = getAllByTestId('icon-slot');
       expect(slots[0]).toBeTruthy();
+    });
+  });
+
+  describe('title prop', () => {
+    it('defaults to the own-profile collection label', async () => {
+      const { getByText } = await render(<IconCollection collected={[]} />);
+      expect(getByText('Bộ sưu tập icon của tôi')).toBeTruthy();
+    });
+
+    it('renders a custom title when provided (other profile)', async () => {
+      const { getByText, queryByText } = await render(
+        <IconCollection
+          collected={[]}
+          title="Bộ sưu tập icon của Huỳnh Dương Xuân Nhật"
+        />,
+      );
+      expect(
+        getByText('Bộ sưu tập icon của Huỳnh Dương Xuân Nhật'),
+      ).toBeTruthy();
+      expect(queryByText('Bộ sưu tập icon của tôi')).toBeNull();
     });
   });
 

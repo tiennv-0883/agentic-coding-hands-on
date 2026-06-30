@@ -1,6 +1,7 @@
 /**
  * Tests for useCurrentSunner hook.
- * Covers: null when no auth user; maps sunner row → {id, fullName, roleCode, avatarUrl, badge};
+ * Covers: null when no auth user; maps sunner row → {id, fullName, roleCode, departmentName, avatarUrl, badge};
+ * department join mapping (object or array form) → departmentName; missing/null → '';
  * badge derivation from unique_sender_count: >20 → 'Legend Hero', >=10 → 'Super Hero', >=5 → 'Rising Hero', >=1 → 'New Hero', else undefined.
  */
 import React from 'react';
@@ -81,7 +82,7 @@ describe('useCurrentSunner', () => {
   });
 
   describe('data mapping', () => {
-    it('maps sunner row to CurrentSunnerProfile correctly', async () => {
+    it('maps sunner row to CurrentSunnerProfile correctly with department object join', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -97,6 +98,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: 'https://example.com/avatar.jpg',
                 kudos_received_count: 25,
                 unique_sender_count: 5,
+                department: { name: 'CEVC2' },
               },
               error: null,
             }),
@@ -116,13 +118,15 @@ describe('useCurrentSunner', () => {
         id: 'sunner-456',
         fullName: 'Tien Nguyen',
         roleCode: 'SWE',
+        departmentName: 'CEVC2',
         avatarUrl: 'https://example.com/avatar.jpg',
         badge: 'Rising Hero',
         kudosReceivedCount: 25,
+        collectedIcons: [],
       }); // unique_sender_count: 5 → Rising Hero
     });
 
-    it('handles null full_name, role_code, avatar_url gracefully', async () => {
+    it('handles null full_name, role_code, avatar_url, and missing department gracefully', async () => {
       mockSupabase.auth.getUser.mockResolvedValue({
         data: { user: { id: 'auth-123' } },
       });
@@ -138,6 +142,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: null,
                 kudos_received_count: 10,
                 unique_sender_count: 0,
+                department: null,
               },
               error: null,
             }),
@@ -157,10 +162,47 @@ describe('useCurrentSunner', () => {
         id: 'sunner-789',
         fullName: '',
         roleCode: '',
+        departmentName: '',
         avatarUrl: null,
         badge: undefined,
         kudosReceivedCount: 10,
+        collectedIcons: [],
       });
+    });
+
+    it('handles department as single-element array', async () => {
+      mockSupabase.auth.getUser.mockResolvedValue({
+        data: { user: { id: 'auth-123' } },
+      });
+
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            maybeSingle: jest.fn().mockResolvedValue({
+              data: {
+                id: 'sunner-arr',
+                full_name: 'Alice Array',
+                role_code: 'PM',
+                avatar_url: null,
+                kudos_received_count: 15,
+                unique_sender_count: 2,
+                department: [{ name: 'CEVC3' }],
+              },
+              error: null,
+            }),
+          }),
+        }),
+      });
+
+      const { result } = await renderHook(() => useCurrentSunner(), {
+        wrapper: createWrapper(),
+      });
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(result.current.profile?.departmentName).toBe('CEVC3');
     });
   });
 
@@ -181,6 +223,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: null,
                 kudos_received_count: 100,
                 unique_sender_count: 21,
+                department: { name: 'CEVC1' },
               },
               error: null,
             }),
@@ -213,6 +256,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: null,
                 kudos_received_count: 100,
                 unique_sender_count: 15,
+                department: { name: 'CEVC2' },
               },
               error: null,
             }),
@@ -245,6 +289,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: null,
                 kudos_received_count: 20,
                 unique_sender_count: 5,
+                department: { name: 'CEVC2' },
               },
               error: null,
             }),
@@ -277,6 +322,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: null,
                 kudos_received_count: 35,
                 unique_sender_count: 1,
+                department: { name: 'CEVC2' },
               },
               error: null,
             }),
@@ -309,6 +355,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: null,
                 kudos_received_count: 50,
                 unique_sender_count: 0,
+                department: { name: 'HR' },
               },
               error: null,
             }),
@@ -341,6 +388,7 @@ describe('useCurrentSunner', () => {
                 avatar_url: null,
                 kudos_received_count: 0,
                 unique_sender_count: 20,
+                department: { name: 'CS' },
               },
               error: null,
             }),

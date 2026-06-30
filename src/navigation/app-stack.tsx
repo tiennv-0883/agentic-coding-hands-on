@@ -11,6 +11,7 @@ import { SecretBoxScreen } from '../screens/secret-box';
 import { CommunityRulesScreen } from '../screens/community-rules';
 import { CommunityStandardsScreen } from '../screens/community-standards';
 import { AccountScreen } from '../screens/account';
+import { KudosFeedScreen } from '../screens/kudos/kudos-feed';
 import { NotificationsScreen } from '../screens/notifications';
 import { ViewKudoScreen } from '../screens/kudos/view-kudo';
 import type { AppStackParamList } from './types';
@@ -41,9 +42,7 @@ export function AppStack(): React.JSX.Element {
       </Stack.Screen>
       <Stack.Screen name="KudosDetail" component={ViewKudoScreen} />
       <Stack.Screen name="WriteKudo" component={WriteKudoScreen} />
-      <Stack.Screen name="KudosFeed">
-        {() => <PlaceholderScreen title="Kudos Feed" />}
-      </Stack.Screen>
+      <Stack.Screen name="KudosFeed" component={KudosFeedScreen} />
       <Stack.Screen name="KudosProfile" component={OtherProfileScreen} />
       <Stack.Screen name="AccessDenied" component={AccessDeniedScreen} />
     </Stack.Navigator>

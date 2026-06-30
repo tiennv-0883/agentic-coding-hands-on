@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import {
-  ImageBackground,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -13,6 +13,8 @@ import {
   Text,
   View,
 } from 'react-native';
+
+const HERO_BG = require('../../../assets/home/hero-bg.png');
 import {
   WriteKudoHeader,
   LabeledFieldRow,
@@ -41,10 +43,8 @@ export function WriteKudoScreen(): React.JSX.Element {
   const navigation = useNavigation<AppStackNavigationProp>();
 
   return (
-    <ImageBackground
-      source={require('../../../assets/kudos/kv-bg.png')}
-      style={styles.root}
-      resizeMode="cover">
+    <View style={styles.root}>
+      <Image source={HERO_BG} style={styles.heroBg} resizeMode="stretch" accessibilityElementsHidden />
 
       {/* Floating header */}
       <WriteKudoHeader onBack={form.handleCancel} />
@@ -167,7 +167,7 @@ export function WriteKudoScreen(): React.JSX.Element {
         onToggle={form.toggleHashtag}
         onClose={form.closeHashtagModal}
       />
-    </ImageBackground>
+    </View>
   );
 }
 
@@ -177,6 +177,13 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#00101A',
+  },
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: 789,
   },
   flex: {
     flex: 1,
@@ -207,7 +214,7 @@ const styles = StyleSheet.create({
   },
   formTitle: {
     fontFamily: FONT,
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 14,
     lineHeight: 20,
     color: '#00101A',

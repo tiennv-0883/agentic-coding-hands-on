@@ -4,7 +4,7 @@
  * Layout mirrors HomeScreen: dark root + ScrollView + floating HomeHeader overlay.
  */
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../i18n/i18n-context';
 import { useUnreadCount } from '../../data/use-unread-count';
@@ -38,6 +38,9 @@ function hashtagsToFilterOptions(hashtags: Hashtag[]): FilterOption[] {
 function departmentsToFilterOptions(departments: Department[]): FilterOption[] {
   return departments.map(d => ({ id: d.id, label: d.name }));
 }
+
+// Full keyvisual backdrop — same asset/treatment as the Home (SAA 2025) tab hero.
+const HERO_BG = require('../../assets/home/hero-bg.png');
 
 /** Build tag→id lookup for setHashtagByTag. */
 function buildHashtagMap(hashtags: Hashtag[]): Record<string, string> {
@@ -140,16 +143,20 @@ export function SunKudosScreen(): React.JSX.Element {
     <View style={styles.root}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          // Header is 104px in design (status bar 44 + nav 60); hero sits 40px
-          // below it → safe-area inset + 60 (nav) + 40 (gap) = insets.top + 100.
-          { paddingTop: insets.top + 100 },
-        ]}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-
-        {/* 1. KudosHero — tagline + KUDOS wordmark */}
-        <KudosHero />
+        {/* Keyvisual backdrop — anchored at the top, scrolls with the content
+            (matches the SAA 2025 / Home tab hero). Full-bleed: outside the
+            contentInner padding. */}
+        <Image
+          source={HERO_BG}
+          style={styles.heroBg}
+          resizeMode="stretch"
+          accessibilityElementsHidden
+        />
+        <View style={[styles.contentInner, { paddingTop: insets.top + 100 }]}>
+          {/* 1. KudosHero — tagline + KUDOS wordmark */}
+          <KudosHero />
 
         {/* 2. Send-kudo prompt bar */}
         <KudosSendButton onPress={handleSendKudo} />
@@ -209,8 +216,9 @@ export function SunKudosScreen(): React.JSX.Element {
           }}
         />
 
-        {/* 6. Bottom spacer — prevents nav bar from covering last content */}
-        <View style={styles.bottomSpacer} />
+          {/* 6. Bottom spacer — prevents nav bar from covering last content */}
+          <View style={styles.bottomSpacer} />
+        </View>
       </ScrollView>
 
       {/* Floating HomeHeader overlay — same pattern as HomeScreen */}
@@ -239,8 +247,20 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+  },
+  // Top keyvisual backdrop — full-width, anchored at scroll-content top, scrolls
+  // with the content (matches Home heroBg). Sits behind contentInner.
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: 789,
+  },
+  // Padded content wrapper (the bg stays full-bleed outside this padding).
+  // paddingTop applied inline (safe-area aware): insets.top + 100.
+  contentInner: {
     paddingHorizontal: 20,
-    // paddingTop applied inline (safe-area aware): insets.top + 100.
     gap: 24,
   },
   // Header floats above scroll — transparent gradient reveals dark bg

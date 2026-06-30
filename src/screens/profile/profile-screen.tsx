@@ -5,7 +5,14 @@
  * KUDOS section (received/sent filter + the user's kudos cards).
  */
 import React, { useMemo } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../i18n/i18n-context';
 import { useUnreadCount } from '../../data/use-unread-count';
@@ -21,6 +28,9 @@ import { ProfileKudosFilter } from './components/profile-kudos-filter';
 import { useProfileScreen } from './use-profile-screen';
 
 const FONT = 'Montserrat';
+
+// Full keyvisual backdrop — same asset/treatment as the Home (SAA 2025) tab hero.
+const HERO_BG = require('../../assets/home/hero-bg.png');
 
 export function ProfileScreen(): React.JSX.Element {
   const { language, setLanguage, t } = useTranslation();
@@ -51,22 +61,29 @@ export function ProfileScreen(): React.JSX.Element {
     <View style={styles.root}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingTop: insets.top + 100 },
-        ]}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Profile header */}
-        <ProfileHeader
+        {/* Keyvisual backdrop — anchored at the top, scrolls with the content
+            (matches the SAA 2025 / Home tab hero). Full-bleed: outside the
+            contentInner padding. */}
+        <Image
+          source={HERO_BG}
+          style={styles.heroBg}
+          resizeMode="stretch"
+          accessibilityElementsHidden
+        />
+        <View style={[styles.contentInner, { paddingTop: insets.top + 100 }]}>
+          {/* Profile header */}
+          <ProfileHeader
           fullName={profile?.fullName ?? ''}
-          roleCode={profile?.roleCode ?? ''}
+          department={profile?.departmentName ?? ''}
           avatarUrl={profile?.avatarUrl ?? null}
           badge={profile?.badge}
           onAvatarPress={onAccount}
         />
 
-        {/* Icon collection */}
-        <IconCollection />
+        {/* Icon collection — badges earned via Secret Boxes */}
+        <IconCollection collected={profile?.collectedIcons ?? []} />
 
         {/* Personal stats block */}
         <KudosStatsBlock
@@ -106,7 +123,8 @@ export function ProfileScreen(): React.JSX.Element {
           <Text style={styles.empty}>{t('kudos.feed.empty')}</Text>
         )}
 
-        <View style={styles.bottomSpacer} />
+          <View style={styles.bottomSpacer} />
+        </View>
       </ScrollView>
 
       {/* Floating HomeHeader overlay */}
@@ -133,6 +151,18 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+  },
+  // Top keyvisual backdrop — full-width, anchored at scroll-content top, scrolls
+  // with the content (matches Home heroBg). Sits behind contentInner.
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: 789,
+  },
+  // Padded content wrapper (the bg stays full-bleed outside this padding).
+  contentInner: {
     paddingHorizontal: 20,
     gap: 16,
   },

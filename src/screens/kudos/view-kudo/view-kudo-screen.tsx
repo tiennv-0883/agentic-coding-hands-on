@@ -7,13 +7,15 @@
 import React from 'react';
 import {
   ActivityIndicator,
-  ImageBackground,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+
+const HERO_BG = require('../../../assets/home/hero-bg.png');
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../../i18n/i18n-context';
 import { KudosCard } from '../components/kudos-card';
@@ -27,10 +29,8 @@ export function ViewKudoScreen(): React.JSX.Element {
   const { card, isLoading, isError, refetch, onBack } = useViewKudoScreen();
 
   return (
-    <ImageBackground
-      source={require('../../../assets/kudos/kv-bg.png')}
-      style={styles.root}
-      resizeMode="cover">
+    <View style={styles.root}>
+      <Image source={HERO_BG} style={styles.heroBg} resizeMode="stretch" accessibilityElementsHidden />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
           onPress={onBack}
@@ -69,7 +69,7 @@ export function ViewKudoScreen(): React.JSX.Element {
           <KudosCard {...card} />
         </ScrollView>
       )}
-    </ImageBackground>
+    </View>
   );
 }
 
@@ -77,6 +77,13 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#00101A',
+  },
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: 789,
   },
   header: {
     flexDirection: 'row',

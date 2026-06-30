@@ -9,11 +9,13 @@ import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  ImageBackground,
+  Image,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+
+const HERO_BG = require('../../assets/home/hero-bg.png');
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../i18n/i18n-context';
@@ -85,10 +87,8 @@ export function NotificationsScreen(): React.JSX.Element {
   );
 
   return (
-    <ImageBackground
-      source={require('../../assets/kudos/kv-bg.png')}
-      style={styles.root}
-      resizeMode="cover">
+    <View style={styles.root}>
+      <Image source={HERO_BG} style={styles.heroBg} resizeMode="stretch" accessibilityElementsHidden />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -138,6 +138,6 @@ export function NotificationsScreen(): React.JSX.Element {
           showsVerticalScrollIndicator={false}
         />
       )}
-    </ImageBackground>
+    </View>
   );
 }

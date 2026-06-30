@@ -127,7 +127,7 @@ describe('AwardBadge', () => {
   });
 
   describe('badge styling', () => {
-    it('applies border radius to container', async () => {
+    it('applies border radius proportional to size (design ~7.14%)', async () => {
       const { getByTestId } = await render(
         <AwardBadge imageKey="top_talent" name="Top Talent" size={240} />,
       );
@@ -135,11 +135,11 @@ describe('AwardBadge', () => {
       const badge = getByTestId('award-badge-container');
       const styles = badge.props.style;
       expect(styles).toContainEqual(expect.objectContaining({
-        borderRadius: 16,
+        borderRadius: 240 * 0.0714,
       }));
     });
 
-    it('applies border styling', async () => {
+    it('applies the gold glow shadow on the container', async () => {
       const { getByTestId } = await render(
         <AwardBadge imageKey="top_talent" name="Top Talent" size={240} />,
       );
@@ -147,7 +147,7 @@ describe('AwardBadge', () => {
       const badge = getByTestId('award-badge-container');
       const styles = badge.props.style;
       expect(styles).toContainEqual(expect.objectContaining({
-        borderWidth: 1,
+        shadowColor: '#FAE287',
       }));
     });
 
@@ -189,10 +189,10 @@ describe('AwardBadge', () => {
         <AwardBadge imageKey="top_talent" name="Top Talent" size={240} />,
       );
 
-      // plate width = size * 0.74 = 240 * 0.74 = 177.6
+      // Name plate ≈ 65.6% wide; generous height (0.30) + contain preserves aspect.
       const image = getByTestId('award-badge-image');
-      expect(image.props.style.width).toBe(240 * 0.74);
-      expect(image.props.style.height).toBe(240 * 0.74 * 0.17);
+      expect(image.props.style.width).toBe(240 * 0.656);
+      expect(image.props.style.height).toBe(240 * 0.3);
     });
 
     it('applies contain resize mode to image', async () => {

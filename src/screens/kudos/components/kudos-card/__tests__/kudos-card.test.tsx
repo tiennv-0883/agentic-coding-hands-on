@@ -174,18 +174,21 @@ describe('KudosCard', () => {
   });
 
   describe('receiver star tiers', () => {
-    it('renders 1 star for starTier=1', async () => {
-      const { getByText } = await renderCard({
+    // Per the Figma card (node 89:2601 "Huy hiệu + Sao") the meta line is
+    // role-code + dot + badge — there are NO ★ glyphs. starTier is kept on the
+    // prop but never rendered, so no star appears regardless of tier.
+    it('renders no star for starTier=1', async () => {
+      const { queryByText } = await renderCard({
         receiver: { name: 'Bob', roleCode: 'R1', starTier: 1 },
       });
-      getByText('★');
+      expect(queryByText('★')).toBeNull();
     });
 
-    it('renders 3 stars for starTier=3', async () => {
-      const { getByText } = await renderCard({
+    it('renders no stars for starTier=3', async () => {
+      const { queryByText } = await renderCard({
         receiver: { name: 'Bob', roleCode: 'R3', starTier: 3 },
       });
-      getByText('★★★');
+      expect(queryByText('★★★')).toBeNull();
     });
 
     it('renders no star element for starTier=0', async () => {

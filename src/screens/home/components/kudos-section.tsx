@@ -4,6 +4,12 @@ import { useTranslation } from '../../../i18n/i18n-context';
 
 interface KudosSectionProps {
   onKudosDetail: () => void;
+  /**
+   * Drop the section's own 20px horizontal padding when the parent already
+   * provides it (e.g. the award-detail ScrollView), so it aligns flush at x=20
+   * like the other sections instead of being inset by 40.
+   */
+  noHorizontalPadding?: boolean;
 }
 
 /**
@@ -15,12 +21,18 @@ interface KudosSectionProps {
  */
 export function KudosSection({
   onKudosDetail,
+  noHorizontalPadding = false,
 }: KudosSectionProps): React.JSX.Element {
   const { t } = useTranslation();
   const [bannerError, setBannerError] = useState(false);
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        noHorizontalPadding && styles.noHorizontalPadding,
+      ]}>
+
       {/* Section header */}
       <View style={styles.header}>
         <Text style={styles.sectionLabel}>{t('home.kudos.section_label')}</Text>
@@ -82,6 +94,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 0,
     gap: 24,
+  },
+  // Used when the parent already supplies the 20px horizontal padding.
+  noHorizontalPadding: {
+    paddingHorizontal: 0,
   },
   // Node 6885:9040 header: width 335, height 53, gap 4, column (label → line → title)
   header: {

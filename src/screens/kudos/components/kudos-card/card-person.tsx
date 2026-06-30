@@ -8,6 +8,8 @@ const ARROW_ICON = require('../../../../assets/kudos/ic-araw-right.png');
 
 // Badge image assets — pill images with baked text
 const BADGE_IMAGES: Record<string, ReturnType<typeof require>> = {
+  'New Hero': require('../../../../assets/home/figma/ic-new-hero.png'),
+  'Super Hero': require('../../../../assets/home/figma/ic-super-hero.png'),
   'Legend Hero': require('../../../../assets/kudos/mm_media_legend.png'),
   'Rising Hero': require('../../../../assets/kudos/mm_media_rising.png'),
 };
@@ -94,11 +96,6 @@ function PersonBlock({
             ) : null}
           </View>
         )}
-        {starTier > 0 ? (
-          <Text style={personStyles.stars} accessibilityLabel={`${starTier} star tier`}>
-            {'★'.repeat(starTier)}
-          </Text>
-        ) : null}
       </View>
     </TouchableOpacity>
   );
@@ -136,10 +133,11 @@ export function CardPersonRow({
 }
 
 const personStyles = StyleSheet.create({
-  // Row: flex to fill width, gap 8, align center
+  // Row: flex to fill width, gap 8. Top-align so the two avatars + names line up
+  // on the same row even if one block is slightly taller (design 89:2950).
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 8,
     flex: 1,
   },

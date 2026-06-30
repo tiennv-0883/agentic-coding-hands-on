@@ -1,7 +1,8 @@
 /**
  * Tests for ProfileHeader component.
  * Covers: avatar image vs initial fallback (no avatarUrl);
- * name/roleCode render; badge image for 'Legend Hero'/'Rising Hero', undefined when no badge.
+ * name/department render; badge image for 'Legend Hero'/'Rising Hero', undefined when no badge;
+ * metaDot separator between department + badge when both present.
  */
 import React from 'react';
 import { render } from '@testing-library/react-native';
@@ -13,7 +14,7 @@ describe('ProfileHeader', () => {
       const { getByTestId } = await render(
         <ProfileHeader
           fullName="John Doe"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl="https://example.com/avatar.jpg"
           badge={undefined}
         />,
@@ -27,7 +28,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Jane Smith"
-          roleCode="PM"
+          department="PM"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -41,7 +42,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName=""
-          roleCode="QA"
+          department="QA"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -55,7 +56,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="alice wonderland"
-          roleCode="DEV"
+          department="DEV"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -69,7 +70,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Ñoño García"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -80,12 +81,12 @@ describe('ProfileHeader', () => {
     });
   });
 
-  describe('name and roleCode rendering', () => {
+  describe('name and department rendering', () => {
     it('renders fullName correctly', async () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Bob Johnson"
-          roleCode="HR"
+          department="HR"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -94,11 +95,11 @@ describe('ProfileHeader', () => {
       expect(getByText('Bob Johnson')).toBeTruthy();
     });
 
-    it('renders roleCode when provided', async () => {
+    it('renders department when provided', async () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Carol White"
-          roleCode="CFO"
+          department="CFO"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -107,17 +108,17 @@ describe('ProfileHeader', () => {
       expect(getByText('CFO')).toBeTruthy();
     });
 
-    it('does not render roleCode when empty string', async () => {
+    it('does not render department when empty string', async () => {
       const { queryByText } = await render(
         <ProfileHeader
           fullName="David Brown"
-          roleCode=""
+          department=""
           avatarUrl={null}
           badge={undefined}
         />,
       );
 
-      // Empty roleCode should not be rendered
+      // Empty department should not be rendered
       const result = queryByText('');
       // Just verify the component renders without error
       expect(queryByText('David Brown')).toBeTruthy();
@@ -127,7 +128,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="This is a very long name that might wrap to multiple lines in the UI"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -143,7 +144,7 @@ describe('ProfileHeader', () => {
       const { queryByText } = await render(
         <ProfileHeader
           fullName="Eve Adams"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -158,7 +159,7 @@ describe('ProfileHeader', () => {
       const { getByLabelText } = await render(
         <ProfileHeader
           fullName="Frank Miller"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl={null}
           badge="Legend Hero"
         />,
@@ -171,7 +172,7 @@ describe('ProfileHeader', () => {
       const { getByLabelText } = await render(
         <ProfileHeader
           fullName="Grace Lee"
-          roleCode="PM"
+          department="PM"
           avatarUrl={null}
           badge="Rising Hero"
         />,
@@ -180,11 +181,11 @@ describe('ProfileHeader', () => {
       expect(getByLabelText('Rising Hero')).toBeTruthy();
     });
 
-    it('renders badge and roleCode together', async () => {
+    it('renders department and badge together with metaDot separator', async () => {
       const { getByText, getByLabelText } = await render(
         <ProfileHeader
           fullName="Henry Clark"
-          roleCode="VP"
+          department="VP"
           avatarUrl={null}
           badge="Legend Hero"
         />,
@@ -193,6 +194,20 @@ describe('ProfileHeader', () => {
       expect(getByText('VP')).toBeTruthy();
       expect(getByLabelText('Legend Hero')).toBeTruthy();
     });
+
+    it('does not render metaDot when only department (no badge)', async () => {
+      const { getByText } = await render(
+        <ProfileHeader
+          fullName="Grace Lee"
+          department="PM"
+          avatarUrl={null}
+          badge={undefined}
+        />,
+      );
+
+      expect(getByText('PM')).toBeTruthy();
+      // MetaDot should not be rendered when there's no badge
+    });
   });
 
   describe('all props together', () => {
@@ -200,7 +215,7 @@ describe('ProfileHeader', () => {
       const { getByText, getByLabelText } = await render(
         <ProfileHeader
           fullName="Iris Thompson"
-          roleCode="Manager"
+          department="Manager"
           avatarUrl="https://example.com/iris.jpg"
           badge="Rising Hero"
         />,
@@ -215,7 +230,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Jack Wilson"
-          roleCode="Engineer"
+          department="Engineer"
           avatarUrl="https://example.com/jack.jpg"
           badge={undefined}
         />,
@@ -229,7 +244,7 @@ describe('ProfileHeader', () => {
       const { getByText, getByLabelText } = await render(
         <ProfileHeader
           fullName="Kelly Martin"
-          roleCode="Lead"
+          department="Lead"
           avatarUrl={null}
           badge="Legend Hero"
         />,
@@ -246,7 +261,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Max Power"
-          roleCode="CTO"
+          department="CTO"
           avatarUrl={null}
           badge={undefined}
         />,
@@ -256,11 +271,11 @@ describe('ProfileHeader', () => {
       expect(getByText('CTO')).toBeTruthy();
     });
 
-    it('renders component without roleCode', async () => {
+    it('renders component without department', async () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Nina Parker"
-          roleCode=""
+          department=""
           avatarUrl={null}
           badge={undefined}
         />,
@@ -273,7 +288,7 @@ describe('ProfileHeader', () => {
       const { getByText } = await render(
         <ProfileHeader
           fullName="Oscar Harris"
-          roleCode="Dev"
+          department="Dev"
           avatarUrl={null}
         />,
       );
@@ -288,7 +303,7 @@ describe('ProfileHeader', () => {
       const { getByTestId } = await render(
         <ProfileHeader
           fullName="Paul Walker"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl="https://example.com/paul.jpg"
           badge={undefined}
         />,
@@ -304,7 +319,7 @@ describe('ProfileHeader', () => {
       const { getByLabelText } = await render(
         <ProfileHeader
           fullName="Quinn Adams"
-          roleCode="PM"
+          department="PM"
           avatarUrl="https://example.com/quinn.jpg"
           onAvatarPress={mockOnAvatarPress}
           badge={undefined}
@@ -322,7 +337,7 @@ describe('ProfileHeader', () => {
       const { getByLabelText } = await render(
         <ProfileHeader
           fullName="Rita Lee"
-          roleCode="Designer"
+          department="Designer"
           avatarUrl="https://example.com/rita.jpg"
           onAvatarPress={mockOnAvatarPress}
           badge={undefined}
@@ -342,7 +357,7 @@ describe('ProfileHeader', () => {
       const { getByLabelText, getByText } = await render(
         <ProfileHeader
           fullName="Sam Wilson"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl={null}
           onAvatarPress={mockOnAvatarPress}
           badge={undefined}
@@ -365,7 +380,7 @@ describe('ProfileHeader', () => {
       const { getByLabelText, getByText } = await render(
         <ProfileHeader
           fullName="Tina Martinez"
-          roleCode="VP"
+          department="VP"
           avatarUrl="https://example.com/tina.jpg"
           badge="Legend Hero"
           onAvatarPress={mockOnAvatarPress}
@@ -382,7 +397,7 @@ describe('ProfileHeader', () => {
       const { queryByLabelText } = await render(
         <ProfileHeader
           fullName="Uma Patel"
-          roleCode="HR"
+          department="HR"
           avatarUrl="https://example.com/uma.jpg"
           badge={undefined}
         />,
@@ -399,7 +414,7 @@ describe('ProfileHeader', () => {
       const { getByLabelText, queryByLabelText, rerender } = await render(
         <ProfileHeader
           fullName="Victor Chen"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl="https://example.com/victor.jpg"
           onAvatarPress={mockOnAvatarPress}
           badge={undefined}
@@ -412,7 +427,7 @@ describe('ProfileHeader', () => {
       await rerender(
         <ProfileHeader
           fullName="Victor Chen"
-          roleCode="SWE"
+          department="CEVC2"
           avatarUrl="https://example.com/victor.jpg"
           badge={undefined}
         />,

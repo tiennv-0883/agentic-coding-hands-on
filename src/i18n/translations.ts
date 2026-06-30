@@ -75,6 +75,9 @@ export const translations: Record<Language, Translations> = {
     // All-Kudos section — feed
     'kudos.feed.empty': 'Hiện tại chưa có Kudos nào.',
     'kudos.feed.view_all': 'View all Kudos',
+    'kudos.feed.header': 'All Kudos',
+    'kudos.feed.error': 'Không tải được danh sách Kudos. Vui lòng thử lại.',
+    'kudos.feed.loading': 'Đang tải danh sách Kudos...',
     // All-Kudos section — section header
     'kudos.all.section_label': 'Sun* Annual Awards 2025',
     'kudos.all.section_title': 'ALL KUDOS',
@@ -124,6 +127,7 @@ export const translations: Record<Language, Translations> = {
     'profile.section_label': 'Sun* Annual Awards 2025',
     'profile.section_title': 'KUDOS',
     'profile.icon_collection': 'Bộ sưu tập icon của tôi',
+    'profile.icon_collection_of': 'Bộ sưu tập icon của {name}',
     'profile.filter_received': 'Đã nhận',
     'profile.filter_sent': 'Đã gửi',
     'profile.send_kudo_cta': 'Gửi lời cảm ơn và ghi nhận tới {name}',
@@ -136,7 +140,6 @@ export const translations: Record<Language, Translations> = {
     'secret_box.opening': 'Đang mở...',
     'secret_box.reward_congrats': 'Chúc mừng bạn đã nhận được phần quà từ BTC SAA 2025',
     'secret_box.open_another': 'Mở tiếp',
-    'secret_box.all_collected': 'Bạn đã sưu tập đủ trọn bộ 6 icon!',
     'secret_box.error': 'Không mở được secret box. Vui lòng thử lại.',
     'community_rules.header': 'Thể lệ',
     'community_rules.intro_subtitle':
@@ -302,6 +305,9 @@ export const translations: Record<Language, Translations> = {
     // All-Kudos section — feed
     'kudos.feed.empty': 'No Kudos available yet.',
     'kudos.feed.view_all': 'View all Kudos',
+    'kudos.feed.header': 'All Kudos',
+    'kudos.feed.error': 'Could not load the Kudos list. Please try again.',
+    'kudos.feed.loading': 'Loading Kudos...',
     // All-Kudos section — section header
     'kudos.all.section_label': 'Sun* Annual Awards 2025',
     'kudos.all.section_title': 'ALL KUDOS',
@@ -351,6 +357,7 @@ export const translations: Record<Language, Translations> = {
     'profile.section_label': 'Sun* Annual Awards 2025',
     'profile.section_title': 'KUDOS',
     'profile.icon_collection': 'My icon collection',
+    'profile.icon_collection_of': "{name}'s icon collection",
     'profile.filter_received': 'Received',
     'profile.filter_sent': 'Sent',
     'profile.send_kudo_cta': 'Send appreciation and recognition to {name}',
@@ -363,7 +370,6 @@ export const translations: Record<Language, Translations> = {
     'secret_box.opening': 'Opening...',
     'secret_box.reward_congrats': 'Congratulations! You received a gift from the SAA 2025 organizers',
     'secret_box.open_another': 'Open another',
-    'secret_box.all_collected': "You've collected all 6 icons!",
     'secret_box.error': 'Could not open the secret box. Please try again.',
     'community_rules.header': 'Rules',
     'community_rules.intro_subtitle':

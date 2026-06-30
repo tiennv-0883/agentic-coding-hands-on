@@ -120,7 +120,7 @@ const FONT_FAMILY = 'Montserrat';
 
 const styles = StyleSheet.create({
   container: { position: 'relative', minHeight: 453 },
-  heroBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '130%' },
+  heroBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: 789 },
   // node 6885:8983: column gap 32, paddingHorizontal 20, NO bottom padding
   // (the 40px gap to the theme note is owned by ThemeDescription.paddingTop)
   content: { paddingHorizontal: 20, gap: 32 },

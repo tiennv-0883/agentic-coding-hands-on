@@ -110,15 +110,15 @@ describe('useSecretBoxScreen', () => {
       expect(result.current.unopened).toBe(0);
     });
 
-    it('exposes isOpening from useOpenSecretBox', async () => {
+    it('isOpening is false initially (driven by the open-animation phase, not the RPC flag)', async () => {
       mockUseOpenSecretBox.mockReturnValue({
         openAsync: mockOpenAsync,
-        isOpening: true,
+        isOpening: true, // RPC mutation flag — no longer drives the UI phase
       });
 
       const { result } = await renderHook(() => useSecretBoxScreen());
 
-      expect(result.current.isOpening).toBe(true);
+      expect(result.current.isOpening).toBe(false);
     });
 
     it('exposes reward as null initially', async () => {
@@ -129,26 +129,84 @@ describe('useSecretBoxScreen', () => {
   });
 
   describe('onOpen callback', () => {
-    it('calls openAsync and sets reward + remaining + opened when success', async () => {
-      mockOpenAsync.mockResolvedValue({
-        reward: 'Golden Badge',
-        remaining: 3,
-      });
+    it('does NOT reveal until the open animation ends, even after the RPC resolves', async () => {
+      mockOpenAsync.mockResolvedValue({ kind: 'badge', reward: 'Golden Badge', remaining: 3 });
 
       const { result } = await renderHook(() => useSecretBoxScreen());
-
-      expect(result.current.reward).toBeNull();
-      expect(result.current.opened).toBe(false);
-      expect(result.current.remaining).toBe(0);
 
       await act(async () => {
         await result.current.onOpen();
       });
 
+      // RPC done, but the box-click-open video has not finished → still opening,
+      // reward NOT yet revealed.
       expect(mockOpenAsync).toHaveBeenCalled();
+      expect(result.current.isOpening).toBe(true);
+      expect(result.current.opened).toBe(false);
+      expect(result.current.reward).toBeNull();
+    });
+
+    it('reveals reward + remaining + opened only after onOpeningEnd', async () => {
+      mockOpenAsync.mockResolvedValue({ kind: 'badge', reward: 'Golden Badge', remaining: 3 });
+
+      const { result } = await renderHook(() => useSecretBoxScreen());
+
+      await act(async () => {
+        await result.current.onOpen();
+      });
+      await act(async () => {
+        result.current.onOpeningEnd();
+      });
+
       expect(result.current.reward).toBe('Golden Badge');
       expect(result.current.remaining).toBe(3);
       expect(result.current.opened).toBe(true);
+      expect(result.current.isOpening).toBe(false);
+    });
+
+    it('reveals when the video ends BEFORE the RPC resolves (order-independent)', async () => {
+      let resolveOpen: (v: any) => void = () => {};
+      mockOpenAsync.mockReturnValue(
+        new Promise(res => {
+          resolveOpen = res;
+        }),
+      );
+
+      const { result } = await renderHook(() => useSecretBoxScreen());
+
+      // Kick off open (RPC pending — phase set to 'opening' synchronously), then
+      // the video ends first.
+      await act(async () => {
+        result.current.onOpen();
+      });
+      await act(async () => {
+        result.current.onOpeningEnd();
+      });
+      expect(result.current.opened).toBe(false); // RPC not resolved yet
+
+      await act(async () => {
+        resolveOpen({ kind: 'badge', reward: 'Treasure', remaining: 1 });
+        await Promise.resolve(); // flush the awaited continuation in onOpen
+      });
+
+      expect(result.current.opened).toBe(true);
+      expect(result.current.reward).toBe('Treasure');
+    });
+
+    it('does not re-open while already opening', async () => {
+      mockOpenAsync.mockResolvedValue({ kind: 'badge', reward: 'Golden Badge', remaining: 3 });
+
+      const { result } = await renderHook(() => useSecretBoxScreen());
+
+      await act(async () => {
+        await result.current.onOpen();
+      });
+      // Already in the opening phase (video not ended) → second tap is a no-op.
+      await act(async () => {
+        await result.current.onOpen();
+      });
+
+      expect(mockOpenAsync).toHaveBeenCalledTimes(1);
     });
 
     it('does NOT call openAsync when unopened === 0', async () => {
@@ -174,53 +232,40 @@ describe('useSecretBoxScreen', () => {
       expect(result.current.reward).toBeNull();
     });
 
-    it('does NOT call openAsync when isOpening === true', async () => {
-      mockUseOpenSecretBox.mockReturnValue({
-        openAsync: mockOpenAsync,
-        isOpening: true,
-      });
+    it('reveals a gift (kind=gift, no badge reward) after the animation ends', async () => {
+      mockOpenAsync.mockResolvedValue({ kind: 'gift', reward: null, remaining: 2 });
 
       const { result } = await renderHook(() => useSecretBoxScreen());
 
       await act(async () => {
         await result.current.onOpen();
       });
+      await act(async () => {
+        result.current.onOpeningEnd();
+      });
 
-      expect(mockOpenAsync).not.toHaveBeenCalled();
+      // Gift still reveals; just no badge added to the collection.
+      expect(result.current.opened).toBe(true);
+      expect(result.current.prizeKind).toBe('gift');
       expect(result.current.reward).toBeNull();
+      expect(result.current.remaining).toBe(2);
     });
 
-    it('does not set reward when result.reward is null', async () => {
-      mockOpenAsync.mockResolvedValue({
-        reward: null,
-        remaining: 2,
-      });
+    it('reveals a badge (kind=badge) with the awarded name', async () => {
+      mockOpenAsync.mockResolvedValue({ kind: 'badge', reward: 'Stay Gold', remaining: 1 });
 
       const { result } = await renderHook(() => useSecretBoxScreen());
 
       await act(async () => {
         await result.current.onOpen();
       });
-
-      expect(result.current.reward).toBeNull();
-      expect(result.current.opened).toBe(false);
-    });
-
-    it('shows the all-collected toast when allCollected and no new reward', async () => {
-      mockOpenAsync.mockResolvedValue({
-        reward: null,
-        remaining: 1,
-        allCollected: true,
-      });
-
-      const { result } = await renderHook(() => useSecretBoxScreen());
-
       await act(async () => {
-        await result.current.onOpen();
+        result.current.onOpeningEnd();
       });
 
-      expect(result.current.opened).toBe(false);
-      expect(mockShowToast).toHaveBeenCalledWith('secret_box.all_collected');
+      expect(result.current.opened).toBe(true);
+      expect(result.current.prizeKind).toBe('badge');
+      expect(result.current.reward).toBe('Stay Gold');
     });
 
     it('updates unopened count reactively when stats change (before any open)', async () => {
@@ -249,6 +294,7 @@ describe('useSecretBoxScreen', () => {
 
     it('updates remaining from RPC (separate from unopened)', async () => {
       mockOpenAsync.mockResolvedValue({
+        kind: 'badge',
         reward: 'Silver Medal',
         remaining: 2,
       });
@@ -259,6 +305,9 @@ describe('useSecretBoxScreen', () => {
 
       await act(async () => {
         await result.current.onOpen();
+      });
+      await act(async () => {
+        result.current.onOpeningEnd();
       });
 
       expect(result.current.remaining).toBe(2);
@@ -281,6 +330,7 @@ describe('useSecretBoxScreen', () => {
   describe('onOpenAnother callback', () => {
     it('resets opened, reward, and remaining state', async () => {
       mockOpenAsync.mockResolvedValue({
+        kind: 'badge',
         reward: 'Golden Badge',
         remaining: 3,
       });
@@ -289,6 +339,9 @@ describe('useSecretBoxScreen', () => {
 
       await act(async () => {
         await result.current.onOpen();
+      });
+      await act(async () => {
+        result.current.onOpeningEnd();
       });
 
       expect(result.current.opened).toBe(true);
@@ -306,6 +359,7 @@ describe('useSecretBoxScreen', () => {
 
     it('can be called multiple times to reset state', async () => {
       mockOpenAsync.mockResolvedValue({
+        kind: 'badge',
         reward: 'Shield',
         remaining: 5,
       });
@@ -314,6 +368,9 @@ describe('useSecretBoxScreen', () => {
 
       await act(async () => {
         await result.current.onOpen();
+      });
+      await act(async () => {
+        result.current.onOpeningEnd();
       });
 
       expect(result.current.opened).toBe(true);
@@ -346,6 +403,7 @@ describe('useSecretBoxScreen', () => {
 
     it('can be called after opening a box', async () => {
       mockOpenAsync.mockResolvedValue({
+        kind: 'badge',
         reward: 'Shield',
         remaining: 3,
       });
@@ -354,6 +412,9 @@ describe('useSecretBoxScreen', () => {
 
       await act(async () => {
         await result.current.onOpen();
+      });
+      await act(async () => {
+        result.current.onOpeningEnd();
       });
 
       expect(result.current.reward).toBe('Shield');
@@ -369,6 +430,7 @@ describe('useSecretBoxScreen', () => {
   describe('state transitions', () => {
     it('correct state flow: initial → unopened=4 + reward=null → open → remaining=2 + reward set + opened=true', async () => {
       mockOpenAsync.mockResolvedValue({
+        kind: 'badge',
         reward: 'Treasure',
         remaining: 2,
       });
@@ -381,6 +443,9 @@ describe('useSecretBoxScreen', () => {
 
       await act(async () => {
         await result.current.onOpen();
+      });
+      await act(async () => {
+        result.current.onOpeningEnd();
       });
 
       expect(result.current.remaining).toBe(2);

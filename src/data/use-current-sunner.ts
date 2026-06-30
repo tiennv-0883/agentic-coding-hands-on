@@ -12,28 +12,42 @@ export interface CurrentSunnerProfile {
   id: string;
   fullName: string;
   roleCode: string;
+  /** Department name (e.g. "CEVC3") — shown as the "Phòng ban" line. */
+  departmentName: string;
   avatarUrl: string | null;
   /** "New/Rising/Super/Legend Hero" | undefined — derived from unique senders. */
   badge?: string;
   /** Total kudos received (authoritative count; not capped by any list limit). */
   kudosReceivedCount?: number;
+  /** Achievement-badge names earned via Secret Boxes (e.g. "Stay Gold"). */
+  collectedIcons: string[];
 }
 
 /** Columns selected for a sunner profile (own or other). */
 export const SUNNER_PROFILE_SELECT =
-  'id, full_name, role_code, avatar_url, kudos_received_count, unique_sender_count';
+  'id, full_name, role_code, avatar_url, kudos_received_count, unique_sender_count, collected_icons, department:departments(name)';
 
 /** Map a raw sunners row → CurrentSunnerProfile (shared by own + other profile). */
 export function mapSunnerRowToProfile(
   data: Record<string, unknown>,
 ): CurrentSunnerProfile {
+  // Supabase returns a to-one join as an object or a single-element array.
+  const deptRaw = data.department as
+    | { name?: string }
+    | { name?: string }[]
+    | null
+    | undefined;
+  const dept = Array.isArray(deptRaw) ? deptRaw[0] : deptRaw;
+
   return {
     id: data.id as string,
     fullName: (data.full_name as string) ?? '',
     roleCode: (data.role_code as string | null) ?? '',
+    departmentName: dept?.name ?? '',
     avatarUrl: (data.avatar_url as string | null) ?? null,
     badge: toBadgeLabel((data.unique_sender_count as number) ?? 0),
     kudosReceivedCount: (data.kudos_received_count as number) ?? 0,
+    collectedIcons: (data.collected_icons as string[] | null) ?? [],
   };
 }
 

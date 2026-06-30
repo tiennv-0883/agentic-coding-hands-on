@@ -95,10 +95,12 @@ describe('OtherProfileScreen', () => {
         id: 'sunner-123',
         fullName: 'Alice Johnson',
         roleCode: 'SWE',
+        departmentName: 'CEVC2',
         avatarUrl: 'https://example.com/alice.jpg',
         badge: 'Rising Hero',
       },
       kudos: [],
+      receivedCount: 0,
       kudosLoading: false,
       cardHandlers: {
         onHeart: jest.fn(),
@@ -130,6 +132,7 @@ describe('OtherProfileScreen', () => {
         id: 'sunner-123',
         fullName: 'Alice Johnson',
         roleCode: 'SWE',
+        departmentName: 'CEVC2',
         avatarUrl: 'https://example.com/alice.jpg',
         badge: 'Rising Hero',
       });
@@ -235,6 +238,7 @@ describe('OtherProfileScreen', () => {
           id: 'sunner-123',
           fullName: 'Alice',
           roleCode: 'SWE',
+          departmentName: 'CEVC2',
           avatarUrl: null,
         },
         kudos: mockKudos,

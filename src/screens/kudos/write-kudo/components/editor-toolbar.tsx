@@ -1,30 +1,22 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const FONT = 'Montserrat';
 
 export type FormatType = 'bold' | 'italic' | 'strike' | 'list' | 'link' | 'quote';
 
-interface ToolbarButtonProps {
-  label: string;
-  formatType: FormatType;
-  onPress: (type: FormatType) => void;
-  /** Extra style overrides for the label text */
-  textStyle?: object;
-}
+// Toolbar icon assets (src/assets/new) — monochrome, tinted dark to match design.
+const ICONS: Record<FormatType, ReturnType<typeof require>> = {
+  bold: require('../../../../assets/new/b.png'),
+  italic: require('../../../../assets/new/i.png'),
+  strike: require('../../../../assets/new/s.png'),
+  list: require('../../../../assets/new/number.png'),
+  link: require('../../../../assets/new/link.png'),
+  // strong.png is the quotation-mark glyph (despite the file name).
+  quote: require('../../../../assets/new/strong.png'),
+};
 
-function ToolbarButton({ label, formatType, onPress, textStyle }: ToolbarButtonProps): React.JSX.Element {
-  return (
-    <TouchableOpacity
-      onPress={() => onPress(formatType)}
-      style={styles.button}
-      accessibilityRole="button"
-      accessibilityLabel={`Format ${formatType}`}
-      hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}>
-      <Text style={[styles.buttonText, textStyle]}>{label}</Text>
-    </TouchableOpacity>
-  );
-}
+const FORMAT_ORDER: FormatType[] = ['bold', 'italic', 'strike', 'list', 'link', 'quote'];
 
 interface EditorToolbarProps {
   onFormat: (type: FormatType) => void;
@@ -32,52 +24,36 @@ interface EditorToolbarProps {
 }
 
 /**
- * Markdown toolbar for the Write Kudo rich-text editor.
- * Node 6885:9304 toolbar row: B | I | S | 1. | 🔗 | ❝ — right: "Tiêu chuẩn cộng đồng"
- * Purely presentational — each button fires onFormat(type).
+ * Markdown toolbar for the Write Kudo rich-text editor — design node 6885:10040.
+ * A bordered button-group of icon cells (bold | italic | strike | number | link
+ * | quote) then a flex-grow "Tiêu chuẩn cộng đồng" link (coral #E46060), sitting
+ * flush above the text input. Icons from src/assets/new.
  */
 export function EditorToolbar({ onFormat, onCommunityStandards }: EditorToolbarProps): React.JSX.Element {
   return (
     <View style={styles.row}>
-      {/* Format buttons */}
-      <ToolbarButton
-        label="B"
-        formatType="bold"
-        onPress={onFormat}
-        textStyle={styles.boldGlyph}
-      />
-      <ToolbarButton
-        label="I"
-        formatType="italic"
-        onPress={onFormat}
-        textStyle={styles.italicGlyph}
-      />
-      <ToolbarButton
-        label="S"
-        formatType="strike"
-        onPress={onFormat}
-        textStyle={styles.strikeGlyph}
-      />
-      <ToolbarButton
-        label="1."
-        formatType="list"
-        onPress={onFormat}
-      />
-      <ToolbarButton
-        label="🔗"
-        formatType="link"
-        onPress={onFormat}
-      />
-      <ToolbarButton
-        label="❝"
-        formatType="quote"
-        onPress={onFormat}
-      />
+      {FORMAT_ORDER.map(type => (
+        <TouchableOpacity
+          key={type}
+          onPress={() => onFormat(type)}
+          style={styles.cell}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+          accessibilityRole="button"
+          accessibilityLabel={`Format ${type}`}>
+          <Image
+            source={ICONS[type]}
+            style={styles.icon}
+            resizeMode="contain"
+            tintColor="#00101A"
+            accessibilityElementsHidden
+          />
+        </TouchableOpacity>
+      ))}
 
-      {/* Right-aligned community standards link */}
+      {/* Flex-grow community-standards link (design Button 6885:10053) */}
       <TouchableOpacity
         onPress={onCommunityStandards}
-        style={styles.communityLink}
+        style={styles.communityCell}
         accessibilityRole="link"
         accessibilityLabel="Tiêu chuẩn cộng đồng">
         <Text style={styles.communityText}>Tiêu chuẩn cộng đồng</Text>
@@ -86,49 +62,44 @@ export function EditorToolbar({ onFormat, onCommunityStandards }: EditorToolbarP
   );
 }
 
+const BORDER = '#998C5F';
+
 const styles = StyleSheet.create({
-  // Toolbar row: flex row, align center, gap 2, bordered bottom
+  // Toolbar row — connected cells with hairline dividers between icons + a
+  // bottom divider to the input.
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#998C5F',
-    gap: 2,
+    alignItems: 'stretch',
+    height: 30,
+    borderBottomWidth: 0.447,
+    borderBottomColor: BORDER,
   },
-  button: {
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    minWidth: 22,
+  // Each format button — a hairline right divider separates adjacent icons.
+  cell: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 6,
+    borderRightWidth: 0.447,
+    borderRightColor: BORDER,
   },
-  buttonText: {
-    fontFamily: FONT,
-    fontWeight: '400',
-    fontSize: 13,
-    color: '#00101A',
+  icon: {
+    width: 20,
+    height: 20,
   },
-  boldGlyph: {
-    fontWeight: '700',
-  },
-  italicGlyph: {
-    fontStyle: 'italic',
-  },
-  // Strikethrough via TextDecorationLine — rendered via Text
-  strikeGlyph: {
-    textDecorationLine: 'line-through',
-  },
-  communityLink: {
-    marginLeft: 'auto',
-    paddingHorizontal: 4,
+  // Community link cell — flex-grow, coral text, centered, no underline.
+  communityCell: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 7,
   },
   communityText: {
     fontFamily: FONT,
     fontWeight: '400',
     fontSize: 10,
-    color: '#998C5F',
+    lineHeight: 16,
+    color: '#E46060',
+    textAlign: 'center',
     textDecorationLine: 'underline',
   },
 });

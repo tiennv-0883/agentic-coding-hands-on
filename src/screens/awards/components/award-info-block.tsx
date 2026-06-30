@@ -1,10 +1,15 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from '../../../i18n/i18n-context';
 import type { Award } from '../../../data/types';
 import { AwardBadge } from './award-badge';
 
 const FONT = 'Montserrat';
+
+// Section icons (24×24 gold, hand-exported from Figma): award / diamond / flag.
+const IC_AWARD = require('../../../assets/home/figma/ic_award.png');
+const IC_DIAMOND = require('../../../assets/home/figma/ic-diamond.png');
+const IC_FLAG = require('../../../assets/home/figma/award-flag.png');
 
 interface AwardInfoBlockProps {
   award: Award;
@@ -31,12 +36,12 @@ export function AwardInfoBlock({ award }: AwardInfoBlockProps): React.JSX.Elemen
 
   return (
     <View style={styles.container} testID="award-info-block">
-      {/* Badge graphic — 240 gold-glow */}
-      <AwardBadge imageKey={award.image_key} name={award.name} size={240} />
+      {/* Badge graphic — 160 (node mm_media_Picture-Award), gold-glow */}
+      <AwardBadge imageKey={award.image_key} name={award.name} size={160} />
 
-      {/* Title row — glyph + award name (gold) */}
+      {/* Title row — award icon + award name (gold) */}
       <View style={styles.titleRow}>
-        <Text style={styles.titleGlyph}>◎</Text>
+        <Image source={IC_AWARD} style={styles.icon} resizeMode="contain" />
         <Text style={styles.title}>{award.name}</Text>
       </View>
 
@@ -50,7 +55,7 @@ export function AwardInfoBlock({ award }: AwardInfoBlockProps): React.JSX.Elemen
       {/* Quantity */}
       <View style={styles.section}>
         <View style={styles.labelRow}>
-          <Text style={styles.labelGlyph}>◆</Text>
+          <Image source={IC_DIAMOND} style={styles.icon} resizeMode="contain" />
           <Text style={styles.label}>{t('award.detail.quantity_label')}</Text>
         </View>
         <Text style={styles.valueRow}>
@@ -76,7 +81,7 @@ export function AwardInfoBlock({ award }: AwardInfoBlockProps): React.JSX.Elemen
             <View style={styles.divider} />
             <View style={styles.section}>
               <View style={styles.labelRow}>
-                <Text style={styles.labelGlyph}>⚑</Text>
+                <Image source={IC_FLAG} style={styles.icon} resizeMode="contain" />
                 <Text style={styles.label}>{t('award.detail.prize_label')}</Text>
               </View>
               <Text style={styles.valueRow}>
@@ -93,7 +98,7 @@ export function AwardInfoBlock({ award }: AwardInfoBlockProps): React.JSX.Elemen
           <View style={styles.divider} />
           <View style={styles.section}>
             <View style={styles.labelRow}>
-              <Text style={styles.labelGlyph}>⚑</Text>
+              <Image source={IC_FLAG} style={styles.icon} resizeMode="contain" />
               <Text style={styles.label}>{t('award.detail.prize_label')}</Text>
             </View>
             <Text style={styles.valueRow}>
@@ -115,9 +120,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  titleGlyph: {
-    fontSize: 18,
-    color: '#FFEA9E',
+  // Section icons (award / diamond / flag) — 24×24, white (per design); the
+  // section label text is the gold element next to them.
+  icon: {
+    width: 24,
+    height: 24,
   },
   title: {
     fontFamily: FONT,
@@ -135,7 +142,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: '#2E3940',
   },
   section: {
     gap: 6,
@@ -145,19 +152,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  labelGlyph: {
-    fontSize: 16,
-    color: '#FFEA9E',
-  },
   label: {
     fontFamily: FONT,
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 14,
     lineHeight: 20,
-    color: '#FFFFFF',
+    color: '#FFEA9E',
   },
   valueRow: {
-    marginLeft: 24,
+    // Design: value is flush-left (x=20), aligned with the icon — not indented
+    // under the label text (nodes 6885:10304 / 10312 start at x=20).
+    marginLeft: 0,
   },
   valueBig: {
     fontFamily: FONT,
@@ -171,7 +176,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 22,
     lineHeight: 28,
-    color: '#FFEA9E',
+    // Prize amount is white per design (node 6885:10313), not gold.
+    color: '#FFFFFF',
   },
   valueNote: {
     fontFamily: FONT,

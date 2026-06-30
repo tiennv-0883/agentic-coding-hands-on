@@ -45,10 +45,10 @@ const styles = StyleSheet.create({
     width: 96,
     marginRight: 8,
   },
-  // Label: Montserrat 400 14px dark — node design label style
+  // Label: Montserrat 500 14px dark — nodes 6885:9295/9300/9326 all fontWeight 500
   label: {
     fontFamily: FONT,
-    fontWeight: '400',
+    fontWeight: '500',
     fontSize: 14,
     lineHeight: 20,
     color: '#00101A',

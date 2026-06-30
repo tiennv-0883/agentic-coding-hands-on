@@ -7,6 +7,13 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#00101A',
   },
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: 789,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

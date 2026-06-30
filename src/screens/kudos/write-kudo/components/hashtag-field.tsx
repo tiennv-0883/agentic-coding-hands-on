@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const FONT = 'Montserrat';
 const MAX_HASHTAGS = 5;
@@ -16,9 +16,10 @@ interface HashtagFieldProps {
 }
 
 /**
- * Hashtag field: chips for selected tags + add button.
- * Node 6885:9324: row with chips inline, "+ Hashtag (Tối đa 5)" button.
- * Add button disabled when 5 tags already selected.
+ * Hashtag field: label "Hashtag *" on left + chips/add-button on right.
+ * Node 6885:9324: gap 12, flexDirection row, alignItems center.
+ *   - 6885:9325: label "Hashtag" (500, 14px) + red "*"
+ *   - 6885:9328: chip group (wraps) + add button
  */
 export function HashtagField({
   selected,
@@ -28,12 +29,16 @@ export function HashtagField({
   const isMaxReached = selected.length >= MAX_HASHTAGS;
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipsRow}
-        keyboardShouldPersistTaps="handled">
+    <View style={styles.row}>
+      {/* Label column — node 6885:9325 */}
+      <View style={styles.labelContainer}>
+        <Text style={styles.label}>Hashtag</Text>
+        <Text style={styles.asterisk}> *</Text>
+      </View>
+
+      {/* Tag group + add button — node 6885:9328 */}
+      <View style={styles.container}>
+        {/* Chips wrap onto multiple rows (design 6885:9940 Tag Group) */}
         {selected.map(item => (
           <HashtagChip key={item.id} tag={item.tag} onRemove={() => onRemove(item.id)} />
         ))}
@@ -50,7 +55,7 @@ export function HashtagField({
             + Hashtag (Tối đa {MAX_HASHTAGS})
           </Text>
         </TouchableOpacity>
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -83,24 +88,51 @@ function HashtagChip({ tag, onRemove }: HashtagChipProps): React.JSX.Element {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'flex-end',
-  },
-  chipsRow: {
+  // Outer row — node 6885:9324: gap 12, row, alignItems center
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    flexWrap: 'nowrap',
+    gap: 12,
   },
-  // Chip: cream-tinted pill with border
+  // Label column — node 6885:9325: 70px wide, row, alignItems center
+  labelContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    width: 70,
+    flexShrink: 0,
+  },
+  // Label text — node 6885:9326: Montserrat 500 14px #00101A
+  label: {
+    fontFamily: FONT,
+    fontWeight: '500',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#00101A',
+  },
+  // Red asterisk — node 6885:9327
+  asterisk: {
+    fontFamily: FONT,
+    fontWeight: '400',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#CF1322',
+  },
+  // Tag group — chips + add button wrap onto multiple rows (left-aligned).
+  container: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 4,
+  },
+  // Chip: white pill, border 0.447 #998C5F, radius 3.574 (design Button 6885:9970)
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 0.447,
     borderColor: '#998C5F',
-    backgroundColor: 'rgba(255,234,158,0.15)',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 3.574,
     paddingVertical: 4,
     paddingLeft: 8,
     paddingRight: 6,
@@ -108,11 +140,12 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: FONT,
-    fontWeight: '500',
+    fontWeight: '400',
     fontSize: 12,
     lineHeight: 16,
     color: '#00101A',
-    maxWidth: 80,
+    // Display uppercase only — the underlying tag value stays lowercase.
+    textTransform: 'uppercase',
   },
   chipRemove: {
     alignItems: 'center',
@@ -121,17 +154,17 @@ const styles = StyleSheet.create({
   chipRemoveIcon: {
     fontSize: 14,
     lineHeight: 16,
-    color: '#998C5F',
+    color: '#00101A',
     fontWeight: '600',
   },
-  // Add button: outlined, cream tint
+  // Add button: white pill, same border/radius as a chip.
   addButton: {
     borderWidth: 0.447,
     borderColor: '#998C5F',
-    borderRadius: 12,
+    borderRadius: 3.574,
     paddingVertical: 4,
     paddingHorizontal: 10,
-    backgroundColor: 'rgba(255,234,158,0.08)',
+    backgroundColor: '#FFFFFF',
   },
   addButtonDisabled: {
     opacity: 0.4,

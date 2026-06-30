@@ -35,8 +35,14 @@ export const queryKeys = {
   /** Another sunner's received/sent kudos (Other Profile screen list). */
   sunnerKudos: (sunnerId: string, mode: string) =>
     ['sunnerKudos', sunnerId, mode] as const,
+  /** Exact count of another sunner's received/sent kudos (matches the list). */
+  sunnerKudosCount: (sunnerId: string, mode: string) =>
+    ['sunnerKudosCount', sunnerId, mode] as const,
   /** Current user's notification list (Notifications screen). */
   notifications: () => ['notifications'] as const,
   /** A single kudo by id (View-kudo detail screen). */
   kudoDetail: (kudoId: string) => ['kudoDetail', kudoId] as const,
+  /** Infinite all-kudos feed (full-screen All Kudos). */
+  allKudosInfinite: (filter?: KudosFilter) =>
+    ['allKudosInfinite', filter ?? {}] as const,
 } as const;

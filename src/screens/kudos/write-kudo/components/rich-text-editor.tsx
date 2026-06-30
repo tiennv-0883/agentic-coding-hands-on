@@ -56,15 +56,13 @@ export function RichTextEditor({
 
   return (
     <View style={styles.wrapper}>
-      {/* Bordered editor container — bg #FFF8E1, border #998C5F, radius ~4 */}
+      {/* One bordered card (design 6885:10039): connected toolbar grid on top +
+          white text input below, hairline #998C5F border, radius 3.574. */}
       <View style={styles.container}>
-        {/* Toolbar row */}
         <EditorToolbar
           onFormat={onFormat}
           onCommunityStandards={onCommunityStandards}
         />
-
-        {/* Multiline TextInput */}
         <TextInput
           ref={inputRef}
           style={styles.input}
@@ -96,22 +94,23 @@ const styles = StyleSheet.create({
   wrapper: {
     gap: 4,
   },
-  // Node 6885:9304 container: border 0.447 #998C5F, bg #FFF8E1, radius ~3.574
+  // Editor card (design 6885:10039): hairline border + radius; clips the
+  // connected toolbar/input grid.
   container: {
-    borderWidth: 0.5,
+    borderWidth: 0.447,
     borderColor: '#998C5F',
-    borderRadius: 4,
+    borderRadius: 3.574,
     backgroundColor: '#FFF8E1',
     overflow: 'hidden',
   },
-  // TextInput: min 113px height, dark text, Montserrat 400/13, padding 8/10
+  // Text input — white box below the toolbar (border comes from the container).
   input: {
     fontFamily: FONT,
     fontWeight: '400',
     fontSize: 13,
     lineHeight: 18,
     color: '#00101A',
-    minHeight: 113,
+    minHeight: 90,
     paddingHorizontal: 10,
     paddingVertical: 8,
     backgroundColor: '#FFFFFF',

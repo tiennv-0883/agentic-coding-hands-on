@@ -51,7 +51,10 @@ export const styles = StyleSheet.create({
   contentBlock: {
     width: '100%',
     flexDirection: 'column',
-    alignItems: 'flex-end',
+    // Children stretch full-width: time (left), title (centered via textAlign),
+    // body/divider (100%), hashtags (left). Was 'flex-end' which pushed
+    // time/title/hashtags to the right (design has them left/centered).
+    alignItems: 'stretch',
     gap: 8,
   },
 

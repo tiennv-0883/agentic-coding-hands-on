@@ -12,7 +12,11 @@ import type {
   Department,
 } from './kudos-types';
 import { mapKudoToView } from './kudos-map';
-import { getCurrentSunnerId, getLikedKudoIds } from './kudos-helpers';
+import {
+  getAuthUserId,
+  getCurrentSunnerId,
+  getLikedKudoIds,
+} from './kudos-helpers';
 
 // ─── feed queries ─────────────────────────────────────────────────────────────
 
@@ -61,8 +65,13 @@ export async function fetchHighlightKudos(filter?: KudosFilter): Promise<KudosVi
   if (error) throw error;
 
   const rows = data ?? [];
-  const currentSunnerId = await getCurrentSunnerId();
-  const likedIds = await getLikedKudoIds(rows.map(r => r.id as string));
+  // Resolve auth once, reuse for both lookups (avoids 2 auth round-trips per page).
+  const authUserId = await getAuthUserId();
+  const currentSunnerId = await getCurrentSunnerId(authUserId);
+  const likedIds = await getLikedKudoIds(
+    rows.map(r => r.id as string),
+    authUserId,
+  );
 
   return rows.map(row => mapKudoToView(row, currentSunnerId, likedIds));
 }
@@ -119,8 +128,13 @@ export async function fetchAllKudos(
   if (error) throw error;
 
   const rows = data ?? [];
-  const currentSunnerId = await getCurrentSunnerId();
-  const likedIds = await getLikedKudoIds(rows.map(r => r.id as string));
+  // Resolve auth once, reuse for both lookups (avoids 2 auth round-trips per page).
+  const authUserId = await getAuthUserId();
+  const currentSunnerId = await getCurrentSunnerId(authUserId);
+  const likedIds = await getLikedKudoIds(
+    rows.map(r => r.id as string),
+    authUserId,
+  );
 
   return rows.map(row => mapKudoToView(row, currentSunnerId, likedIds));
 }
@@ -148,8 +162,9 @@ export async function fetchKudoById(kudoId: string): Promise<KudosView | null> {
   if (error) throw error;
   if (!data) return null;
 
-  const currentSunnerId = await getCurrentSunnerId();
-  const likedIds = await getLikedKudoIds([data.id as string]);
+  const authUserId = await getAuthUserId();
+  const currentSunnerId = await getCurrentSunnerId(authUserId);
+  const likedIds = await getLikedKudoIds([data.id as string], authUserId);
 
   return mapKudoToView(data, currentSunnerId, likedIds);
 }

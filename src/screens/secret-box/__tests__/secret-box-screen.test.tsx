@@ -11,6 +11,7 @@ import { createTestQueryClient } from '../../../test/render-with-providers';
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: jest.fn(),
+  useIsFocused: jest.fn(() => true),
 }));
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -63,20 +64,14 @@ jest.mock('../components/secret-box-display', () => ({
 }));
 
 jest.mock('../components/secret-box-reward', () => ({
-  SecretBoxReward: ({
-    reward,
-    remaining,
-    onOpenAnother,
-  }: any) => {
-    const { Text, TouchableOpacity } = require('react-native');
+  SecretBoxReward: ({ prizeKind, reward }: any) => {
+    const { Text, View } = require('react-native');
     return (
-      <TouchableOpacity
-        testID="secret-box-reward"
-        onPress={onOpenAnother}
-        accessible={true}
-        accessibilityRole="button">
-        <Text>Reward: {reward}, Remaining: {remaining}</Text>
-      </TouchableOpacity>
+      <View testID="secret-box-reward">
+        <Text>
+          Prize: {prizeKind ?? 'gift'}, Reward: {reward ?? 'none'}
+        </Text>
+      </View>
     );
   },
 }));
@@ -216,17 +211,19 @@ describe('SecretBoxScreen', () => {
         onBack: mockOnBack,
       });
 
-      const { getByTestId, queryByTestId } = await renderScreen();
+      const { getByTestId } = await renderScreen();
 
       expect(getByTestId('secret-box-reward')).toBeTruthy();
-      expect(queryByTestId('secret-box-display')).toBeFalsy();
+      // Display stays mounted underneath for the crossfade (faded out), not swapped.
+      expect(getByTestId('secret-box-display')).toBeTruthy();
     });
 
-    it('passes reward and remaining to SecretBoxReward', async () => {
+    it('passes prizeKind + reward to SecretBoxReward', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 3,
         isOpening: false,
         opened: true,
+        prizeKind: 'badge',
         reward: 'Silver Medal',
         remaining: 5,
         onOpen: mockOnOpen,
@@ -236,27 +233,26 @@ describe('SecretBoxScreen', () => {
 
       const { getByText } = await renderScreen();
 
-      expect(getByText('Reward: Silver Medal, Remaining: 5')).toBeTruthy();
+      expect(getByText('Prize: badge, Reward: Silver Medal')).toBeTruthy();
     });
 
-    it('passes onOpenAnother callback to SecretBoxReward', async () => {
+    it('reveals a gift (null reward) without a tappable box', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 4,
         isOpening: false,
         opened: true,
-        reward: 'Diamond Ring',
+        prizeKind: 'gift',
+        reward: null,
         remaining: 2,
         onOpen: mockOnOpen,
         onOpenAnother: mockOnOpenAnother,
         onBack: mockOnBack,
       });
 
-      const { getByTestId } = await renderScreen();
+      const { getByTestId, getByText } = await renderScreen();
 
-      const reward = getByTestId('secret-box-reward');
-      await fireEvent.press(reward);
-
-      expect(mockOnOpenAnother).toHaveBeenCalledTimes(1);
+      expect(getByTestId('secret-box-reward')).toBeTruthy();
+      expect(getByText('Prize: gift, Reward: none')).toBeTruthy();
     });
   });
 
@@ -300,7 +296,8 @@ describe('SecretBoxScreen', () => {
       );
 
       expect(getByTestId('secret-box-reward')).toBeTruthy();
-      expect(queryByTestId('secret-box-display')).toBeFalsy();
+      // Crossfade keeps the display mounted underneath (faded out).
+      expect(getByTestId('secret-box-display')).toBeTruthy();
     });
   });
 
@@ -356,7 +353,8 @@ describe('SecretBoxScreen', () => {
       );
 
       expect(getByTestId('secret-box-reward')).toBeTruthy();
-      expect(queryByTestId('secret-box-display')).toBeFalsy();
+      // Crossfade keeps the display mounted underneath (faded out).
+      expect(getByTestId('secret-box-display')).toBeTruthy();
     });
   });
 
@@ -456,11 +454,12 @@ describe('SecretBoxScreen', () => {
       expect(mockOnOpen).toHaveBeenCalledTimes(1);
     });
 
-    it('open-another button works in reward state', async () => {
+    it('shows the reward reveal (non-interactive) in the revealed state', async () => {
       mockUseSecretBoxScreen.mockReturnValue({
         unopened: 4,
         isOpening: false,
         opened: true,
+        prizeKind: 'badge',
         reward: 'Badge 1',
         remaining: 3,
         onOpen: mockOnOpen,
@@ -470,9 +469,8 @@ describe('SecretBoxScreen', () => {
 
       const { getByTestId } = await renderScreen();
 
-      const reward = getByTestId('secret-box-reward');
-      await fireEvent.press(reward);
-      expect(mockOnOpenAnother).toHaveBeenCalledTimes(1);
+      // Reveal is shown; opening another is only via Back (no tap-to-open).
+      expect(getByTestId('secret-box-reward')).toBeTruthy();
     });
   });
 });

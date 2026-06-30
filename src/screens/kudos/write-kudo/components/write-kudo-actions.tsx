@@ -70,10 +70,10 @@ const styles = StyleSheet.create({
     gap: 16,
     alignItems: 'center',
   },
-  // Node 6891:16833: flex 1, height 44, border #998C5F, bg rgba(255,234,158,0.10), radius 4
+  // Node 6891:16833: flex 1, height 40, border #998C5F, bg rgba(255,234,158,0.10), radius 4
   cancelBtn: {
     flex: 1,
-    height: 44,
+    height: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -95,10 +95,10 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     lineHeight: 20,
   },
-  // Node 6891:16834: width 160, height 44, bg #FFEA9E, radius 4
+  // Node 6891:16834: width 160, height 40, bg #FFEA9E, radius 4
   submitBtn: {
     width: 160,
-    height: 44,
+    height: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -106,9 +106,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFEA9E',
     borderRadius: 4,
   },
+  // Node I6891:16834;28:1998: fontWeight 500
   submitLabel: {
     fontFamily: FONT,
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 14,
     lineHeight: 20,
     color: '#00101A',

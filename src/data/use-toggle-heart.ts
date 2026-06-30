@@ -1,7 +1,21 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
 import { toggleHeart } from './kudos-queries-feed';
 import { queryKeys } from './query-keys';
 import type { KudosView, ToggleHeartResult } from './kudos-types';
+
+type KudosInfinite = InfiniteData<KudosView[]>;
+
+/** Apply a per-page transform across every page of an infinite kudos cache. */
+function mapInfinite(
+  data: KudosInfinite,
+  fn: (page: KudosView[]) => KudosView[],
+): KudosInfinite {
+  return { ...data, pages: data.pages.map(fn) };
+}
 
 // ─── optimistic update helpers ────────────────────────────────────────────────
 
@@ -85,6 +99,7 @@ export function useToggleHeart(): UseToggleHeartResult {
     {
       snapshots: Map<string, KudosView[]>;
       detailSnapshots: Map<string, KudosView | null>;
+      infiniteSnapshots: Map<string, KudosInfinite>;
     }
   >({
     mutationFn: (kudoId: string) => toggleHeart(kudoId),
@@ -94,9 +109,11 @@ export function useToggleHeart(): UseToggleHeartResult {
       await queryClient.cancelQueries({ queryKey: ['highlightKudos'] });
       await queryClient.cancelQueries({ queryKey: ['allKudos'] });
       await queryClient.cancelQueries({ queryKey: ['kudoDetail'] });
+      await queryClient.cancelQueries({ queryKey: ['allKudosInfinite'] });
 
       const snapshots = new Map<string, KudosView[]>();
       const detailSnapshots = new Map<string, KudosView | null>();
+      const infiniteSnapshots = new Map<string, KudosInfinite>();
 
       // Snapshot + patch every cached highlight/allKudos variant.
       queryClient.getQueriesData<KudosView[]>({ queryKey: ['highlightKudos'] }).forEach(
@@ -126,7 +143,19 @@ export function useToggleHeart(): UseToggleHeartResult {
           );
         });
 
-      return { snapshots, detailSnapshots };
+      // Infinite all-kudos feed caches (paged).
+      queryClient
+        .getQueriesData<KudosInfinite>({ queryKey: ['allKudosInfinite'] })
+        .forEach(([key, data]) => {
+          if (!data) return;
+          infiniteSnapshots.set(JSON.stringify(key), data);
+          queryClient.setQueryData<KudosInfinite>(
+            key,
+            mapInfinite(data, page => applyOptimistic(page, kudoId)),
+          );
+        });
+
+      return { snapshots, detailSnapshots, infiniteSnapshots };
     },
 
     onSuccess: (result, kudoId) => {
@@ -153,6 +182,16 @@ export function useToggleHeart(): UseToggleHeartResult {
             applyResultOne(data, kudoId, result),
           );
         });
+
+      queryClient
+        .getQueriesData<KudosInfinite>({ queryKey: ['allKudosInfinite'] })
+        .forEach(([key, data]) => {
+          if (!data) return;
+          queryClient.setQueryData<KudosInfinite>(
+            key,
+            mapInfinite(data, page => applyHeartResult(page, kudoId, result)),
+          );
+        });
     },
 
     onError: (_err, _kudoId, context) => {
@@ -162,6 +201,9 @@ export function useToggleHeart(): UseToggleHeartResult {
         queryClient.setQueryData(JSON.parse(keyStr), data);
       });
       context.detailSnapshots.forEach((data, keyStr) => {
+        queryClient.setQueryData(JSON.parse(keyStr), data);
+      });
+      context.infiniteSnapshots.forEach((data, keyStr) => {
         queryClient.setQueryData(JSON.parse(keyStr), data);
       });
     },

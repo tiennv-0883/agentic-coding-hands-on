@@ -4,8 +4,10 @@
  * revealed. Decrements the unopened count (personal stats). Layout: kv-bg
  * ImageBackground + back header + centered box / reward content.
  */
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
+  Easing,
   ImageBackground,
   ScrollView,
   StyleSheet,
@@ -14,6 +16,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from '../../i18n/i18n-context';
 import { SecretBoxDisplay } from './components/secret-box-display';
 import { SecretBoxReward } from './components/secret-box-reward';
@@ -24,16 +27,94 @@ const FONT = 'Montserrat';
 export function SecretBoxScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const {
     unopened,
     isOpening,
     opened,
+    prizeKind,
     reward,
-    remaining,
     onOpen,
-    onOpenAnother,
+    onOpeningEnd,
     onBack,
   } = useSecretBoxScreen();
+
+  // Smooth open→reward handoff. The reward mounts hidden (opacity 0) and its
+  // wait-status video starts decoding immediately; we only run the SEQUENCED
+  // transition (display fades OUT, then reward fades IN) once that video has a
+  // real frame (`onReady`) — so the reward never reveals a black, not-yet-
+  // painted video surface. The display holds the open-video's last frame
+  // (`frozen`) until then. A safety timeout proceeds if onReady never fires.
+  // Every open yields a prize (gift or badge) → reveal whenever opened.
+  const isRevealed = opened;
+  const displayOpacity = useRef(new Animated.Value(1)).current;
+  const rewardOpacity = useRef(new Animated.Value(0)).current;
+  const [rewardMounted, setRewardMounted] = useState(false);
+  const [rewardReady, setRewardReady] = useState(false);
+
+  // Mount/reset the reward overlay as soon as a reward is revealed.
+  useEffect(() => {
+    if (isRevealed) {
+      setRewardReady(false);
+      setRewardMounted(true);
+      displayOpacity.setValue(1);
+      rewardOpacity.setValue(0);
+    }
+  }, [isRevealed, displayOpacity, rewardOpacity]);
+
+  // Safety net: if the video never signals readiness, proceed anyway.
+  useEffect(() => {
+    if (isRevealed && rewardMounted && !rewardReady) {
+      const id = setTimeout(() => setRewardReady(true), 700);
+      return () => clearTimeout(id);
+    }
+    return undefined;
+  }, [isRevealed, rewardMounted, rewardReady]);
+
+  // Once the reward's video frame is ready → fade display out, then reward in.
+  useEffect(() => {
+    if (isRevealed && rewardMounted && rewardReady) {
+      Animated.sequence([
+        Animated.timing(displayOpacity, {
+          toValue: 0,
+          duration: 260,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(rewardOpacity, {
+          toValue: 1,
+          duration: 380,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [isRevealed, rewardMounted, rewardReady, displayOpacity, rewardOpacity]);
+
+  // Reverse + unmount when leaving the reveal (e.g. "open another").
+  useEffect(() => {
+    if (!isRevealed && rewardMounted) {
+      Animated.sequence([
+        Animated.timing(rewardOpacity, {
+          toValue: 0,
+          duration: 200,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(displayOpacity, {
+          toValue: 1,
+          duration: 260,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]).start(({ finished }) => {
+        if (finished) {
+          setRewardMounted(false);
+          setRewardReady(false);
+        }
+      });
+    }
+  }, [isRevealed, rewardMounted, displayOpacity, rewardOpacity]);
 
   return (
     <ImageBackground
@@ -58,19 +139,34 @@ export function SecretBoxScreen(): React.JSX.Element {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {opened && reward ? (
-          <SecretBoxReward
-            reward={reward}
-            remaining={remaining}
-            onOpenAnother={onOpenAnother}
-          />
-        ) : (
-          <SecretBoxDisplay
-            unopened={unopened}
-            isOpening={isOpening}
-            onOpen={onOpen}
-          />
-        )}
+        {/* Display + reward overlap and crossfade (no hard swap → no black blink). */}
+        <View style={styles.stack}>
+          <Animated.View
+            style={{ opacity: displayOpacity }}
+            pointerEvents={rewardMounted ? 'none' : 'auto'}>
+            <SecretBoxDisplay
+              unopened={unopened}
+              isOpening={isOpening}
+              onOpen={onOpen}
+              onOpeningEnd={onOpeningEnd}
+              active={isFocused && !rewardMounted}
+              // Hold the open-video's last frame while fading out (don't snap
+              // back to the closed-box loop).
+              frozen={rewardMounted}
+            />
+          </Animated.View>
+
+          {rewardMounted ? (
+            <Animated.View
+              style={[StyleSheet.absoluteFill, styles.overlay, { opacity: rewardOpacity }]}>
+              <SecretBoxReward
+                prizeKind={prizeKind}
+                reward={reward}
+                onReady={() => setRewardReady(true)}
+              />
+            </Animated.View>
+          ) : null}
+        </View>
       </ScrollView>
     </ImageBackground>
   );
@@ -119,6 +215,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 40,
+    justifyContent: 'center',
+  },
+  // Relative wrapper so the reward overlay can absolute-fill the display's box.
+  stack: {
+    width: '100%',
+  },
+  // Center the reward overlay over the display (both are the same height).
+  overlay: {
+    alignItems: 'center',
     justifyContent: 'center',
   },
 });

@@ -6,6 +6,7 @@ import { queryKeys } from './query-keys';
 import {
   fetchMyKudos,
   fetchKudosForSunner,
+  fetchKudosCountForSunner,
   type MyKudosMode,
 } from './kudos-queries-profile';
 import type { KudosView } from './kudos-types';
@@ -28,6 +29,24 @@ export function useMyKudos(mode: MyKudosMode): UseMyKudosResult {
     isLoading,
     isError,
   };
+}
+
+/**
+ * Exact count of a sunner's received/sent kudos — matches the list source
+ * (not the denormalized kudos_received_count score). Used by the Other Profile
+ * "Đã nhận {n} kudos" pill.
+ */
+export function useSunnerKudosCount(
+  sunnerId: string,
+  mode: MyKudosMode = 'received',
+): number {
+  const { data } = useQuery({
+    queryKey: queryKeys.sunnerKudosCount(sunnerId, mode),
+    queryFn: () => fetchKudosCountForSunner(sunnerId, mode),
+    enabled: sunnerId.length > 0,
+    staleTime: 30_000,
+  });
+  return data ?? 0;
 }
 
 /** Kudos for a specific sunner (Other Profile). Defaults to received. */

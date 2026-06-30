@@ -21,6 +21,8 @@ export interface KudosCardReceiver extends KudosCardPerson {
 }
 
 export interface KudosCardProps {
+  /** Kudo id — used as a stable list key (optional; presentational cards omit it). */
+  id?: string;
   /** highlight = carousel, 3-line trunc; feed = All-Kudos, 5-line + photos; detail = full body, no truncation, no "Xem chi tiết" */
   variant: 'highlight' | 'feed' | 'detail';
   sender: KudosCardPerson;

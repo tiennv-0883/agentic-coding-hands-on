@@ -53,8 +53,10 @@ describe('useSunnerProfile', () => {
         id: 'sunner-123',
         fullName: 'John Doe',
         roleCode: 'SWE',
+        departmentName: 'CEVC2',
         avatarUrl: 'https://example.com/avatar.jpg',
         badge: 'Rising Hero',
+        collectedIcons: [],
       };
 
       mockUseQuery.mockReturnValue({
@@ -113,8 +115,10 @@ describe('useSunnerProfile', () => {
         id: 'sunner-abc',
         fullName: 'Alice',
         roleCode: 'PM',
+        departmentName: 'PM',
         avatarUrl: null,
         badge: 'Legend Hero',
+        collectedIcons: [],
       };
 
       mockUseQuery.mockReturnValue({
@@ -162,13 +166,15 @@ describe('useSunnerProfile', () => {
   });
 
   describe('profile shape', () => {
-    it('has id, fullName, roleCode, avatarUrl, and optional badge', async () => {
+    it('has id, fullName, roleCode, departmentName, avatarUrl, and optional badge', async () => {
       const mockProfile: SunnerProfile = {
         id: 'id-field',
         fullName: 'Full Name',
         roleCode: 'ROLE',
+        departmentName: 'DEPT',
         avatarUrl: 'https://example.com/avatar.png',
         badge: 'Rising Hero',
+        collectedIcons: [],
       };
 
       mockUseQuery.mockReturnValue({
@@ -182,6 +188,7 @@ describe('useSunnerProfile', () => {
       expect(result.current.profile).toHaveProperty('id', 'id-field');
       expect(result.current.profile).toHaveProperty('fullName', 'Full Name');
       expect(result.current.profile).toHaveProperty('roleCode', 'ROLE');
+      expect(result.current.profile).toHaveProperty('departmentName', 'DEPT');
       expect(result.current.profile).toHaveProperty('avatarUrl', 'https://example.com/avatar.png');
       expect(result.current.profile).toHaveProperty('badge', 'Rising Hero');
     });
@@ -191,7 +198,9 @@ describe('useSunnerProfile', () => {
         id: 'sunner-no-badge',
         fullName: 'New User',
         roleCode: 'SWE',
+        departmentName: '',
         avatarUrl: null,
+        collectedIcons: [],
       };
 
       mockUseQuery.mockReturnValue({

@@ -73,6 +73,7 @@ describe('useProfileScreen', () => {
         id: 'sunner-1',
         fullName: 'John Doe',
         roleCode: 'SWE',
+        departmentName: 'CEVC2',
         avatarUrl: 'https://example.com/avatar.jpg',
         badge: 'Rising Hero',
       },
@@ -123,6 +124,7 @@ describe('useProfileScreen', () => {
         id: 'sunner-1',
         fullName: 'John Doe',
         roleCode: 'SWE',
+        departmentName: 'CEVC2',
         avatarUrl: 'https://example.com/avatar.jpg',
         badge: 'Rising Hero',
       });

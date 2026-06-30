@@ -8,12 +8,15 @@
 import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+
+const HERO_BG = require('../../assets/home/hero-bg.png');
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../i18n/i18n-context';
 import { useUnreadCount } from '../../data/use-unread-count';
@@ -35,6 +38,7 @@ export function OtherProfileScreen(): React.JSX.Element {
   const {
     profile,
     kudos,
+    receivedCount,
     kudosLoading,
     cardHandlers,
     onSendKudo,
@@ -53,13 +57,14 @@ export function OtherProfileScreen(): React.JSX.Element {
   );
   const receivedLabel = t('profile.received_count').replace(
     '{count}',
-    String(profile?.kudosReceivedCount ?? kudos.length),
+    String(receivedCount),
   );
 
   const ctaDisabled = !profile;
 
   return (
     <View style={styles.root}>
+      <Image source={HERO_BG} style={styles.heroBg} resizeMode="stretch" accessibilityElementsHidden />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -70,13 +75,19 @@ export function OtherProfileScreen(): React.JSX.Element {
         {/* Profile header */}
         <ProfileHeader
           fullName={profile?.fullName ?? ''}
-          roleCode={profile?.roleCode ?? ''}
+          department={profile?.departmentName ?? ''}
           avatarUrl={profile?.avatarUrl ?? null}
           badge={profile?.badge}
         />
 
-        {/* Icon collection (placeholder) */}
-        <IconCollection />
+        {/* Icon collection — badges earned via Secret Boxes (name-specific title) */}
+        <IconCollection
+          collected={profile?.collectedIcons ?? []}
+          title={t('profile.icon_collection_of').replace(
+            '{name}',
+            profile?.fullName ?? '',
+          )}
+        />
 
         {/* Send-kudo CTA */}
         <TouchableOpacity
@@ -141,6 +152,13 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#00101A',
+  },
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: 789,
   },
   scroll: {
     flex: 1,

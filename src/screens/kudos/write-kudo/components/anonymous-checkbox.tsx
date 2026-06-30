@@ -10,8 +10,10 @@ interface AnonymousCheckboxProps {
 
 /**
  * Anonymous send checkbox.
- * Node 6885:9363: 24×24 checkbox (border #998C5F, cream fill + checkmark when on)
- * + label "Gửi lời cám ơn và ghi nhận ẩn danh" (12px #999).
+ * Node 6891:17315 (gap 8, h24): a 24×24 white box with a 1px #998C5F border
+ * (node 6891:17316 mm_media_checkbox: fill #FFF, stroke #998C5F). When checked,
+ * a 16×16 solid #998C5F square (radius 2, node 6891:17317 "Frame 544") sits
+ * centred inside — there is NO checkmark glyph. Label is 12px #999 Montserrat 400.
  */
 export function AnonymousCheckbox({
   value,
@@ -24,8 +26,8 @@ export function AnonymousCheckbox({
       accessibilityRole="checkbox"
       accessibilityState={{ checked: value }}
       accessibilityLabel="Gửi ẩn danh">
-      <View style={[styles.box, value && styles.boxChecked]}>
-        {value && <Text style={styles.checkmark}>✓</Text>}
+      <View style={styles.box}>
+        {value && <View style={styles.innerSquare} />}
       </View>
       <Text style={styles.label}>
         Gửi lời cám ơn và ghi nhận ẩn danh
@@ -35,12 +37,13 @@ export function AnonymousCheckbox({
 }
 
 const styles = StyleSheet.create({
+  // Node 6891:17315: gap 8, row, align center
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
-  // Node 6885:9363: 24×24, border #998C5F, default unchecked = white bg
+  // Node 6891:17316: 24×24, 1px #998C5F border, white bg
   box: {
     width: 24,
     height: 24,
@@ -52,23 +55,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  // Checked: cream fill
-  boxChecked: {
-    backgroundColor: '#FFEA9E',
-    borderColor: '#998C5F',
-  },
-  checkmark: {
-    fontSize: 14,
-    lineHeight: 16,
-    color: '#00101A',
-    fontWeight: '700',
+  // Checked indicator — node 6891:17317 "Frame 544": 16×16 solid #998C5F, radius 2
+  innerSquare: {
+    width: 16,
+    height: 16,
+    borderRadius: 2,
+    backgroundColor: '#998C5F',
   },
   // Label: 12px #999 Montserrat 400
   label: {
     fontFamily: FONT,
     fontWeight: '400',
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: '#999999',
     flex: 1,
   },

@@ -15,6 +15,10 @@ const AWARD_RING_BG = require('../../../assets/home/award-ring-bg.png');
 const AWARD_NAME_PLATES: Record<string, ReturnType<typeof require>> = {
   top_talent: require('../../../assets/home/figma/award-name-top-talent.png'),
   top_project: require('../../../assets/home/figma/award-name-top-project.png'),
+  top_project_leader: require('../../../assets/home/figma/award-name-top-project-leader.png'),
+  best_manager: require('../../../assets/home/figma/award-name-best-manager.png'),
+  signature_2025_creator: require('../../../assets/home/figma/award-name-signature-2025-creator.png'),
+  mvp: require('../../../assets/home/figma/award-name-mvp.png'),
 };
 
 interface AwardCardProps {

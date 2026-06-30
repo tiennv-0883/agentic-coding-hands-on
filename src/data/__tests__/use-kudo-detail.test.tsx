@@ -22,6 +22,7 @@ jest.mock('../query-keys', () => ({
 }));
 
 jest.mock('../kudos-helpers', () => ({
+  getAuthUserId: jest.fn(() => Promise.resolve('auth-user-123')),
   getCurrentSunnerId: jest.fn(() => Promise.resolve('current-user-123')),
   getLikedKudoIds: jest.fn(() => Promise.resolve(new Set(['kudo-1']))),
 }));

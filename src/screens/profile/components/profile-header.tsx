@@ -5,13 +5,16 @@ const FONT = 'Montserrat';
 
 // Achievement badge images (label baked into the artwork), keyed by tier label.
 const BADGE_IMAGES: Record<string, ReturnType<typeof require>> = {
-  'Legend Hero': require('../../../assets/kudos/mm_media_legend.png'),
+  'New Hero': require('../../../assets/home/figma/ic-new-hero.png'),
   'Rising Hero': require('../../../assets/kudos/mm_media_rising.png'),
+  'Super Hero': require('../../../assets/home/figma/ic-super-hero.png'),
+  'Legend Hero': require('../../../assets/kudos/mm_media_legend.png'),
 };
 
 interface ProfileHeaderProps {
   fullName: string;
-  roleCode: string;
+  /** Department name (e.g. "CEVC3") — the "Phòng ban" line under the name. */
+  department: string;
   avatarUrl: string | null;
   badge?: string;
   /** Tapping the avatar opens the Account screen (logout). */
@@ -25,7 +28,7 @@ interface ProfileHeaderProps {
  */
 export function ProfileHeader({
   fullName,
-  roleCode,
+  department,
   avatarUrl,
   badge,
   onAvatarPress,
@@ -65,7 +68,8 @@ export function ProfileHeader({
       </Text>
 
       <View style={styles.metaRow}>
-        {roleCode ? <Text style={styles.role}>{roleCode}</Text> : null}
+        {department ? <Text style={styles.role}>{department}</Text> : null}
+        {department && badge ? <View style={styles.metaDot} /> : null}
         {badge ? (
           badgeImage ? (
             <Image
@@ -124,6 +128,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  // Small grey dot separating the department from the badge (design node 6885:10347).
+  metaDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: 'rgba(153,153,153,0.4)',
   },
   role: {
     fontFamily: FONT,
